@@ -3174,10 +3174,10 @@
     "separation_m": 500.0,
     "samples": 300,
     "rule": {
-     "tcpa_below_s": 30.0,
+     "tcpa_below_s": 60.0,
      "prob_above": 0.5
     },
-    "reason": "Predicted to pass 234 m apart (minimum 500 m) in 28 s; 98% of 300 sampled futures come closer than 500 m, so WARNING (needs < 30 s and > 50%)."
+    "reason": "Predicted to pass 234 m apart (minimum 500 m) in 28 s; 98% of 300 sampled futures come closer than 500 m, so WARNING (needs < 60 s and > 50%)."
    },
    "state": "NEW"
   },
@@ -3312,7 +3312,7 @@
   "dark_rmse_m": 46.9,
   "mota": 0.75,
   "idf1": 0.857,
-  "tracker_ms": 12.28,
+  "tracker_ms": 39.45,
   "confirmed_tracks": 5,
   "scans": 17,
   "window": {
@@ -3329,7 +3329,7 @@
    "dark_rmse_m": 46.9,
    "mota": 0.75,
    "idf1": null,
-   "tracker_ms": 12.28,
+   "tracker_ms": 39.45,
    "confirmed_tracks": 5,
    "scans": 17
   }
