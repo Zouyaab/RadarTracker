@@ -38,33 +38,33 @@ The frontend uses Rollup's WebAssembly build (see `overrides` in `frontend/packa
 ## How it works
 
 ```
-Simulator ──► radar plots (polar noise, missed detections, clutter, bird flock)
-    └───────► ADS-B reports (cooperative aircraft only; dropout and spoofing)
-Tracker:   predict → chi-square gate → Hungarian assignment → 4-of-6 confirm / 3-miss delete
+Simulator â”€â”€â–º radar plots (polar noise, missed detections, clutter, bird flock)
+    â””â”€â”€â”€â”€â”€â”€â”€â–º ADS-B reports (cooperative aircraft only; dropout and spoofing)
+Tracker:   predict â†’ chi-square gate â†’ Hungarian assignment â†’ 4-of-6 confirm / 3-miss delete
            3-model IMM per track: straight (CV), coordinated turn (EKF), manoeuvre (CV high noise)
-Fusion:    ADS-B ↔ track matching → COOPERATIVE / DARK / unknown; spoof and ghost detection; zones
-Conflict:  closest point of approach + Monte Carlo probability → advisory / caution / warning
-Metrics:   Hungarian track-to-truth assignment → RMSE, ID swaps, false tracks, losses, dark recall
-Engine ──► FastAPI WebSocket /ws/stream (one Frame per scan) ──► React + Canvas console
+Fusion:    ADS-B â†” track matching â†’ COOPERATIVE / DARK / unknown; spoof and ghost detection; zones
+Conflict:  closest point of approach + Monte Carlo probability â†’ advisory / caution / warning
+Metrics:   Hungarian track-to-truth assignment â†’ RMSE, ID swaps, false tracks, losses, dark recall
+Engine â”€â”€â–º FastAPI WebSocket /ws/stream (one Frame per scan) â”€â”€â–º React + Canvas console
 ```
 
 | Part | File | Key idea |
 |---|---|---|
-| Kalman filter | `backend/orbitron/tracking/kalman.py` | CV model, polar-to-Cartesian R = J diag(σr², σa²) Jᵀ, Joseph update |
-| IMM | `backend/orbitron/tracking/imm.py` | 3 models on a shared [x, y, vx, vy, ω] state; CT is an EKF |
-| Association | `backend/orbitron/tracking/association.py` | Mahalanobis gate χ²₀.₉₉(2) = 9.21, Hungarian (global, not greedy) |
+| Kalman filter | `backend/orbitron/tracking/kalman.py` | CV model, polar-to-Cartesian R = J diag(ÏƒrÂ², ÏƒaÂ²) Jáµ€, Joseph update |
+| IMM | `backend/orbitron/tracking/imm.py` | 3 models on a shared [x, y, vx, vy, Ï‰] state; CT is an EKF |
+| Association | `backend/orbitron/tracking/association.py` | Mahalanobis gate Ï‡Â²â‚€.â‚‰â‚‰(2) = 9.21, Hungarian (global, not greedy) |
 | Track manager | `backend/orbitron/tracking/tracker.py` | 2-stage association, M-of-N, physical speed limit, slow-mover flag |
-| ADS-B fusion | `backend/orbitron/fusion/adsb_fusion.py` | Checks ADS-B against the **raw radar plot**, windowed χ²(6) spoof test |
-| Conflict | `backend/orbitron/conflict/` | tcpa = −(dr·dv)/‖dv‖², 300-sample Monte Carlo P(miss < 500 m), hysteresis |
+| ADS-B fusion | `backend/orbitron/fusion/adsb_fusion.py` | Checks ADS-B against the **raw radar plot**, windowed Ï‡Â²(6) spoof test |
+| Conflict | `backend/orbitron/conflict/` | tcpa = âˆ’(drÂ·dv)/â€–dvâ€–Â², 300-sample Monte Carlo P(miss < 500 m), hysteresis |
 | Metrics | `backend/orbitron/metrics/evaluator.py` | Scoring against truth, cumulative and rolling 50 scans |
 | Baseline | `backend/orbitron/baselines.py` | Greedy nearest neighbour + alpha-beta, for honest comparison |
-| Benchmark | `backend/orbitron/benchmark.py` | 5 scenarios × 20 seeds × 3 trackers, 95% confidence intervals |
+| Benchmark | `backend/orbitron/benchmark.py` | 5 scenarios Ã— 20 seeds Ã— 3 trackers, 95% confidence intervals |
 | API | `backend/orbitron/api/app.py` | One asyncio loop broadcasts to all clients; REST controls |
 | Console | `frontend/src/` | Canvas PPI scope at 60 fps, Zustand store, Recharts |
 
 ## Measured results
 
-From `python run.py --bench` (seeds 0–19, 60 scans = 120 s per run, identical plots for every method).
+From `python run.py --bench` (seeds 0â€“19, 60 scans = 120 s per run, identical plots for every method).
 Re-run it to reproduce; the numbers below are copied from that run's output.
 
 | | Raw plots | NN + alpha-beta | Orbitron |
@@ -73,15 +73,15 @@ Re-run it to reproduce; the numbers below are copied from that run's output.
 | ID swaps, total over 100 runs | n/a | 94 | **1** |
 | False tracks per 100 scans | n/a | 1.03 | **0.05** |
 | Dark targets found | n/a | n/a | **100%** in every scenario |
-| Conflict warning before closest approach | n/a | 26.5–29.0 s | 25.0–27.3 s, warned in 60/60 runs |
+| Conflict warning before closest approach | n/a | 26.5â€“29.0 s | 25.0â€“27.3 s, warned in 60/60 runs |
 
 Other measured checks from the test suite (`python run.py --test`):
 
 * Filter consistency: mean NEES 3.91 over 200 Monte Carlo runs, inside the 95% bounds [3.62, 4.40].
 * Circling glider: IMM 54 m vs single-model CV 99 m RMSE (10 seeds).
-* ADS-B spoof flagged on 20/20 seeds, 2–16 s after the drift starts; the spoofed track stays on its radar truth.
+* ADS-B spoof flagged on 20/20 seeds, 2â€“16 s after the drift starts; the spoofed track stays on its radar truth.
 * ADS-B fusion lowers track RMSE from 38.8 m (radar only) to 30.1 m (20 seeds, crossing scenario).
-* Zero false conflict warnings in heavy clutter over 20 seeds × 60 scans.
+* Zero false conflict warnings in heavy clutter over 20 seeds Ã— 60 scans.
 
 ## Upgrades (each behind a feature flag, all ON)
 
@@ -89,19 +89,27 @@ Switch any off with an environment variable, e.g. `ORBITRON_FEATURES="calibratio
 
 | Upgrade | Flag | What it does | Measured |
 |---|---|---|---|
-| 1. Record, replay, scrub | `replay` | Last 2000 frames buffered; save/load `recordings/*.jsonl.gz`; timeline with red/amber alert ticks, ←/→ step, prev/next alert; backup demos play **in the browser with no backend** (`python run.py --backup`) | 100 recorded scans replay identical; recordings 224–336 kB |
-| 2. ADS-B radar calibration | `calibration` | Estimates radar range/azimuth bias from ADS-B vs raw plots, rejects outliers, quarantines spoofed aircraft, corrects every plot after 20 pairs | 60 m / 1.0° injected: normal scenario at 120 s 20/20 seeds within 10%; at 60 s 15/20 (range), 19/20 (az) — see limits; dark-target RMSE 165.3 → 93.9 m |
-| 3. Explain and track quality | `explain` | `tracks[].quality` (0–100, GOOD/FAIR/POOR) and `tracks[].explain`, `alerts[].explain`; Why? drawer; 99% gate ellipse with green/red candidate plots | mean quality 80.2 at Pd 0.3 vs 93.1 at Pd 0.9 (20 seeds) |
-| 4. Corridors and alert workflow | `corridors` | 3 km × 600 m approach corridors at both runway ends + circuit area; NEW/ACKNOWLEDGED/CLEARED with re-escalation; alert log CSV; WebAudio beeps; what-if CPA and ruler tools | dark track in a corridor warns within 2 scans; no duplicate alerts over 100 scans |
-| 5. Import and export | `import_export` | `POST /api/import` plots/ADS-B CSV (lat/lon converted), IMPORTED DATA badge, consistency metrics; SBS-1/OpenSky converter; tracks CSV/GeoJSON, alerts CSV | simulate → export → import gives identical tracks (0.000 m) |
-| 6. Scalability | `scale` | `scale_10…scale_500`; KD-tree pre-gating (identical results); `GET /api/benchmark/scale` and chart | 200 targets 0.9–1.6 s/scan (inside the 2 s budget); 500 targets 4.6 s with pre-gating vs 10.6 s without (not real time) |
+| 1. Record, replay, scrub | `replay` | Last 2000 frames buffered; save/load `recordings/*.jsonl.gz`; timeline with red/amber alert ticks, â†/â†’ step, prev/next alert; backup demos play **in the browser with no backend** (`python run.py --backup`) | 100 recorded scans replay identical; recordings 224â€“336 kB |
+| 2. ADS-B radar calibration | `calibration` | Estimates radar range/azimuth bias from ADS-B vs raw plots, rejects outliers, quarantines spoofed aircraft, corrects every plot after 20 pairs | 60 m / 1.0Â° injected: normal scenario at 120 s 20/20 seeds within 10%; at 60 s 15/20 (range), 19/20 (az) â€” see limits; dark-target RMSE 165.3 â†’ 93.9 m |
+| 3. Explain and track quality | `explain` | `tracks[].quality` (0â€“100, GOOD/FAIR/POOR) and `tracks[].explain`, `alerts[].explain`; Why? drawer; 99% gate ellipse with green/red candidate plots | mean quality 80.2 at Pd 0.3 vs 93.1 at Pd 0.9 (20 seeds) |
+| 4. Corridors and alert workflow | `corridors` | 3 km Ã— 600 m approach corridors at both runway ends + circuit area; NEW/ACKNOWLEDGED/CLEARED with re-escalation; alert log CSV; WebAudio beeps; what-if CPA and ruler tools | dark track in a corridor warns within 2 scans; no duplicate alerts over 100 scans |
+| 5. Import and export | `import_export` | `POST /api/import` plots/ADS-B CSV (lat/lon converted), IMPORTED DATA badge, consistency metrics; SBS-1/OpenSky converter; tracks CSV/GeoJSON, alerts CSV | simulate â†’ export â†’ import gives identical tracks (0.000 m) |
+| 6. Scalability | `scale` | `scale_10â€¦scale_500`; KD-tree pre-gating (identical results); `GET /api/benchmark/scale` and chart | 200 targets 0.9â€“1.6 s/scan (inside the 2 s budget); 500 targets 4.6 s with pre-gating vs 10.6 s without (not real time) |
+
+## Tracking-feature completion
+
+* **JPDA** association (cheap-JPDA weights, moment-matched update) selectable next to GNN in Controls or `POST /api/tracker {association}`. Crossing, 10 seeds: GNN 30.0 m / 0 swaps, JPDA 30.1 m / 0 swaps.
+* **Lost-target recovery**: a deleted confirmed track is remembered for 60 s; a new track matching its predicted position and velocity takes back the **old ID**. Stress, 10 seeds: IDF1 0.801 -> 0.877 (32 recoveries).
+* **Alerts** for target lost / left coverage, target recovered, unexpected manoeuvre (IMM jump), low tracking confidence (quality < 50 for 2 scans) and system errors.
+* **MOTA and IDF1** on the proof panel and in the benchmark.
+* Track quality now scores hits from a 50% hit rate up: mean 59.6 at Pd 0.3 vs 85.7 at Pd 0.9.
 
 ## Scenarios
 
-`normal`, `crossing` (two aircraft at 30°, true closest approach 150 m at t = 60 s), `heavy_clutter`,
+`normal`, `crossing` (two aircraft at 30Â°, true closest approach 150 m at t = 60 s), `heavy_clutter`,
 `dark_glider_conflict` (glider with no transponder passes 200 m from an aircraft at t = 60 s),
 `drone_incursion` (dark drone enters the runway zone), `adsb_spoof`, `stress`, `swarm` (40 targets),
-`busy_terminal` (8 ADS-B aircraft, used for calibration), `scale_10` … `scale_500`.
+`busy_terminal` (8 ADS-B aircraft, used for calibration), `scale_10` â€¦ `scale_500`.
 
 ## API
 
@@ -113,12 +121,12 @@ Switch any off with an environment variable, e.g. `ORBITRON_FEATURES="calibratio
 
 ## Keyboard
 
-`Space` play/pause · `S` step · `R` reset · `T` ground truth · `E` uncertainty ellipses · `C` controls · `1/2/3` speed 1x/2x/4x · `Esc` clear selection
+`Space` play/pause Â· `S` step Â· `R` reset Â· `T` ground truth Â· `E` uncertainty ellipses Â· `C` controls Â· `1/2/3` speed 1x/2x/4x Â· `Esc` clear selection
 
 ## Parameters (defaults)
 
-Radar range 15 km, scan 2 s, range σ 30 m, azimuth σ 0.5°, Pd 0.9, clutter 6 per scan (Poisson, uniform over
-the disc). ADS-B 1 Hz, σ 10 m. Separation minimum 500 m, conflict horizon 120 s. All tracker settings are in
+Radar range 15 km, scan 2 s, range Ïƒ 30 m, azimuth Ïƒ 0.5Â°, Pd 0.9, clutter 6 per scan (Poisson, uniform over
+the disc). ADS-B 1 Hz, Ïƒ 10 m. Separation minimum 500 m, conflict horizon 120 s. All tracker settings are in
 `TrackerConfig` (`backend/orbitron/tracking/tracker.py`).
 
 ## Known limitations

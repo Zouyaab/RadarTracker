@@ -56,6 +56,8 @@ export function ProofPanel() {
           <Stat label="Track losses" value={fmt(m?.track_losses)} tone={m && m.track_losses > 0 ? "warn" : "good"} sub="real target dropped" />
           <Stat label="Detection rate" value={pct(m?.detection_rate)} sub={`Pd setting ${pct(frame?.params.pd)}`} testId="detection-rate" />
           <Stat label="Tracker time" value={fmt(m0?.tracker_ms, 1, " ms")} sub={`${m0?.confirmed_tracks ?? 0} tracks / scan`} />
+          <Stat label="MOTA" value={m?.mota != null ? m.mota.toFixed(2) : "--"} sub="1 − (miss + false + ID switch) / objects" testId="mota" />
+          <Stat label="IDF1" value={m0?.idf1 != null ? m0.idf1.toFixed(2) : "--"} sub="identity F1, whole run" testId="idf1" />
         </div>
 
         <div className="min-h-[150px] flex-1 rounded-md border border-ink-700 bg-ink-950/60 p-2">

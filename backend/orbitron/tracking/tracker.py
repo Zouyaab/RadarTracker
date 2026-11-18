@@ -16,7 +16,7 @@ from scipy.stats import chi2
 
 from .association import gnn_assign, mahalanobis_matrix
 from .imm import IMMFilter
-from .kalman import KalmanCV, cv_transition
+from .kalman import KalmanCV, cv_process_noise, cv_transition
 
 
 @dataclass
@@ -39,6 +39,12 @@ class TrackerConfig:
     init_velocity_sigma: float = 50.0
     history_len: int = 30
     pregate: bool = True  # upgrade 6: KD-tree pre-gating (identical results, faster at scale)
+    association: str = "gnn"  # "gnn" (global nearest neighbour, Hungarian) or "jpda" (cheap JPDA)
+    jpda_b: float = 1e-9  # JPDA clutter/miss term B ~ clutter density (1 - Pd Pg) / Pd
+    recovery: bool = True  # lost-target recovery: a reappearing target gets its old ID back
+    recovery_window_s: float = 60.0
+    recovery_q: float = 4.0  # extra manoeuvre allowance while lost (sigma_a = 2 m/s^2)
+    recovery_vel_tol: float = 30.0  # m/s
     max_speed: float = 120.0  # m/s; faster tracks are physically implausible here (clutter chains)
     slow_window: int = 5
     clutter_window: int = 10
@@ -90,6 +96,7 @@ class Track:
     adsb_sigma: float | None = None  # distance to the nearest ADS-B report in sigmas (set by fusion)
     adsb_near: str | None = None
     silent_s: float = 0.0  # seconds without an ADS-B match since confirmation (set by fusion)
+    recovered: int = 0  # times this track ID was recovered after being lost
     hit10: deque = field(init=False)
     nis_hist: deque = field(init=False)
     hits: deque = field(init=False)
@@ -152,6 +159,8 @@ class Tracker:
         self.next_id = 1
         self.t: float | None = None
         self.deleted: list[int] = []
+        self.lost: dict[int, dict] = {}  # recently deleted confirmed tracks (recovery)
+        self.recovered: list[dict] = []  # recoveries made this scan
 
     def _new_filter(self, m: Measurement) -> KalmanCV | IMMFilter:
         x = np.array([m.x, m.y, 0.0, 0.0])
@@ -184,6 +193,50 @@ class Tracker:
         pairs, _, free_cols = gnn_assign(d2, self.cfg.gate)
         return {tids[r]: free[c] for r, c in pairs}, [free[c] for c in free_cols]
 
+    def _jpda(self, tids: list[int], meas: list[Measurement], free: list[int]):
+        """JPDA (cheap-JPDA weights, Fitzgerald): soft association for confirmed tracks.
+
+        G_ij = N(nu_ij; 0, S_ij) for gated pairs; beta_ij = G_ij / (St_i + Sc_j - G_ij + B), St_i = sum_j G_ij,
+        Sc_j = sum_i G_ij, B = clutter/miss term. Each track is updated once with the beta-weighted
+        measurement z* = sum w_j z_j and a moment-matched covariance R* = sum w_j (R_j + (z_j - z*)(z_j - z*)^T),
+        w = beta / sum(beta). Plots inside any confirmed track's gate do not start new tracks.
+        Returns ({track_id: (z*, R*, best_plot_id, best_d2)}, still_free).
+        """
+        if not tids or not free:
+            return {}, free
+        pos = np.array([self.tracks[t].x[:2] for t in tids])
+        cov = np.array([self.tracks[t].P[:2, :2] for t in tids])
+        z = np.array([meas[i].z for i in free])
+        R = np.array([meas[i].R for i in free])
+        d2 = self._pregated_d2(pos, cov, z, R) if self.cfg.pregate and len(tids) * len(free) > 400 else mahalanobis_matrix(pos, cov, z, R)
+        for row, tid in enumerate(tids):
+            trk = self.tracks[tid]
+            order = np.argsort(d2[row])[:3]
+            trk.candidates = [(meas[free[c]].plot_id, float(d2[row, c])) for c in order]
+            trk.gate_center = pos[row].copy()
+            trk.gate_cov = cov[row] + R[order[0]] if len(order) else None
+        S = cov[:, None, :, :] + R[None, :, :, :]
+        det = np.maximum(S[..., 0, 0] * S[..., 1, 1] - S[..., 0, 1] * S[..., 1, 0], 1e-12)
+        gated = d2 <= self.cfg.gate
+        G = np.where(gated, np.exp(-0.5 * np.minimum(d2, 1e6)) / (2 * np.pi * np.sqrt(det)), 0.0)
+        st = G.sum(axis=1, keepdims=True)
+        sc = G.sum(axis=0, keepdims=True)
+        beta = np.where(gated, G / (st + sc - G + self.cfg.jpda_b), 0.0)
+        soft = {}
+        for row, tid in enumerate(tids):
+            w = beta[row]
+            tot = float(w.sum())
+            if tot < 1e-3:
+                continue
+            wn = w / tot
+            zs = wn @ z
+            dz = z - zs
+            Rs = np.einsum("j,jab->ab", wn, R) + np.einsum("j,ja,jb->ab", wn, dz, dz)
+            c = int(np.argmax(w))
+            soft[tid] = (zs, Rs, meas[free[c]].plot_id, float(d2[row, c]))
+        used = gated.any(axis=0)
+        return soft, [free[c] for c in range(len(free)) if not used[c]]
+
     def _pregated_d2(self, pos: np.ndarray, cov: np.ndarray, z: np.ndarray, R: np.ndarray) -> np.ndarray:
         """Upgrade 6: spatial pre-gating with a KD-tree before the Mahalanobis cost matrix.
 
@@ -214,29 +267,49 @@ class Tracker:
         free = list(range(len(meas)))
         mature = [tid for tid, tr in self.tracks.items() if tr.is_confirmed]
         young = [tid for tid, tr in self.tracks.items() if not tr.is_confirmed]
-        assigned, free = self._associate(mature, meas, free)
+        soft: dict[int, tuple] = {}
+        if self.cfg.association == "jpda":
+            soft, free = self._jpda(mature, meas, free)
+            assigned = {}
+        else:
+            assigned, free = self._associate(mature, meas, free)
         assigned_young, free = self._associate(young, meas, free)
         assigned.update(assigned_young)
+        self.recovered = []
+        self._prune_lost(t)
 
         plot_to_track: dict[int, int] = {}
         for tid, trk in list(self.tracks.items()):
-            if tid in assigned:
-                m = meas[assigned[tid]]
-                trk.last_z, trk.last_R, trk.last_plot_id = m.z, m.R, m.plot_id
-                nu, S = trk.filt.innovation(m.z, m.R)
-                trk.last_d2 = float(nu @ np.linalg.solve(S, nu))
+            if tid in assigned or tid in soft:
+                if tid in soft:
+                    mz, mR, best_pid, best_d2 = soft[tid]
+                    trk.last_z, trk.last_R, trk.last_plot_id, trk.last_d2 = mz, mR, best_pid, best_d2
+                    plot_id = best_pid
+                else:
+                    m = meas[assigned[tid]]
+                    mz, mR, plot_id = m.z, m.R, m.plot_id
+                    trk.last_z, trk.last_R, trk.last_plot_id = mz, mR, plot_id
+                    nu, S = trk.filt.innovation(mz, mR)
+                    trk.last_d2 = float(nu @ np.linalg.solve(S, nu))
                 trk.nis_hist.append(trk.last_d2)
                 trk.hit10.append(True)
-                trk.last_nis = trk.filt.update(m.z, m.R)
+                trk.last_nis = trk.filt.update(mz, mR)
                 trk.hits.append(True)
                 trk.misses = 0
                 trk.last_hit_t = t
-                plot_to_track[m.plot_id] = tid
+                plot_to_track[plot_id] = tid
                 if trk.status == "coasting":
                     trk.status = "confirmed"
                 elif trk.status == "tentative" and sum(trk.hits) >= self.cfg.m:
                     trk.status = "confirmed"
                     trk.confirmed_t = t
+                    if self.cfg.recovery:
+                        new_id = self._try_recover(trk, t)
+                        if new_id != tid:
+                            for pid, owner in list(plot_to_track.items()):
+                                if owner == tid:
+                                    plot_to_track[pid] = new_id
+                            tid = new_id
             else:
                 trk.last_z = trk.last_R = None
                 trk.last_plot_id = trk.last_d2 = None
@@ -269,8 +342,43 @@ class Tracker:
         return plot_to_track
 
     def _delete(self, tid: int) -> None:
-        self.tracks.pop(tid, None)
+        trk = self.tracks.pop(tid, None)
         self.deleted.append(tid)
+        # Remember confirmed tracks for a while so the same target can get its old ID back.
+        if trk is not None and trk.is_confirmed and not trk.clutter_suspect:
+            self.lost[tid] = {"x": trk.x.copy(), "P": trk.P.copy(), "t": trk.last_hit_t,
+                              "klass": trk.klass, "icao": trk.icao, "range": float(np.hypot(trk.x[0], trk.x[1]))}
+
+    def _prune_lost(self, t: float) -> None:
+        for tid in [k for k, v in self.lost.items() if t - v["t"] > self.cfg.recovery_window_s]:
+            del self.lost[tid]
+
+    def _try_recover(self, trk: Track, t: float) -> int:
+        """Lost-target recovery: a newly confirmed track that matches where a recently lost track should be
+        now (constant-velocity prediction, chi-square gate on position, velocity within tolerance) takes back
+        the old track ID. Returns the ID the track ends up with."""
+        best, best_d2 = None, self.cfg.gate
+        for old_id, lt in self.lost.items():
+            if old_id in self.tracks:
+                continue
+            dt = t - lt["t"]
+            F = cv_transition(dt)
+            xl = F @ lt["x"]
+            Pl = F @ lt["P"] @ F.T + cv_process_noise(dt, self.cfg.recovery_q)
+            nu = trk.x[:2] - xl[:2]
+            d2 = float(nu @ np.linalg.solve(Pl[:2, :2] + trk.P[:2, :2], nu))
+            dv = float(np.hypot(*(trk.x[2:4] - xl[2:4])))
+            if d2 <= best_d2 and dv <= self.cfg.recovery_vel_tol:
+                best, best_d2 = old_id, d2
+        if best is None:
+            return trk.id
+        lt = self.lost.pop(best)
+        self.tracks.pop(trk.id, None)
+        self.recovered.append({"id": best, "temp_id": trk.id, "gap_s": round(t - lt["t"], 1), "d2": round(best_d2, 2)})
+        trk.id = best
+        trk.recovered += 1
+        self.tracks[best] = trk
+        return best
 
     def _update_clutter_stats(self, trk: Track) -> None:
         """Clutter suspect: slow (< 4 m/s mean) and wandering (circular heading variance > 0.5) over 10 scans."""

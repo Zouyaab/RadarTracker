@@ -25,6 +25,7 @@ export function ControlsDrawer() {
   const timer = useRef<number | undefined>(undefined);
   const [seed, setSeed] = useState("");
   const [runwayHdg, setRunwayHdg] = useState(90);
+  const [assoc, setAssoc] = useState<"gnn" | "jpda">("gnn");
 
   // Follow the server's values unless the user is mid-drag.
   useEffect(() => {
@@ -76,6 +77,26 @@ export function ControlsDrawer() {
             >
               Inject test bias (60 m, 1.0°)
             </button>
+          </section>
+        )}
+        {features.jpda && (
+          <section>
+            <h3 className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Data association</h3>
+            <div className="flex rounded-md border border-ink-700 p-0.5 text-[11px]" role="group" aria-label="Association method">
+              {(["gnn", "jpda"] as const).map((a) => (
+                <button
+                  key={a}
+                  data-testid={`assoc-${a}`}
+                  onClick={() => {
+                    setAssoc(a);
+                    void fetch("/api/tracker", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ association: a }) });
+                  }}
+                  className={`flex-1 rounded px-2 py-1 ${assoc === a ? "bg-phosphor/20 text-phosphor" : "text-slate-400 hover:text-slate-200"}`}
+                >
+                  {a === "gnn" ? "GNN (Hungarian)" : "JPDA (soft)"}
+                </button>
+              ))}
+            </div>
           </section>
         )}
         {features.corridors && (

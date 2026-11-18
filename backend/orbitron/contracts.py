@@ -12,7 +12,8 @@ from pydantic import BaseModel, Field
 TrackStatus = Literal["tentative", "confirmed", "coasting"]
 TrackClass = Literal["cooperative", "dark", "clutter_suspect", "unknown"]
 AlertLevel = Literal["advisory", "caution", "warning"]
-AlertKind = Literal["conflict", "zone", "adsb_mismatch"]
+AlertKind = Literal["conflict", "zone", "adsb_mismatch",
+                    "track_lost", "track_recovered", "manoeuvre", "low_confidence", "system"]
 TruthKind = Literal["glider", "light", "drone", "bird"]
 
 
@@ -110,6 +111,8 @@ class MetricValues(BaseModel):
     dark_total: int = 0
     dark_delay_s: float | None = None
     dark_rmse_m: float | None = None  # upgrade 2: track error on dark (non-cooperative) targets
+    mota: float | None = None  # CLEAR-MOT accuracy: 1 - (misses + false positives + ID switches) / objects
+    idf1: float | None = None  # identity F1 over the whole run (cumulative only)
     tracker_ms: float = 0.0
     confirmed_tracks: int = 0
     scans: int = 0

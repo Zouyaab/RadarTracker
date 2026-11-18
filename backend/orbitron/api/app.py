@@ -63,6 +63,19 @@ class Hub:
                 self.ring.push(self.last_json)
         await self.broadcast(self.last_json)
 
+    async def report_error(self, exc: Exception) -> None:
+        """System alert: re-send the last good frame with a 'system' warning so operators see the fault."""
+        self.errors = getattr(self, "errors", 0) + 1
+        if self.last_json is None or not features.enabled("track_alerts"):
+            return
+        data = json.loads(self.last_json)
+        msg = f"System error in scan processing ({type(exc).__name__}); showing the last good scan. Errors so far: {self.errors}"
+        data["alerts"] = [a for a in data.get("alerts", []) if a.get("kind") != "system"]
+        data["alerts"].insert(0, {"id": "SYS-1", "level": "warning", "kind": "system", "a": None, "b": None,
+                                  "cpa_m": None, "tcpa_s": None, "prob": None, "x": 0.0, "y": 0.0, "message": msg,
+                                  "explain": {"reason": msg}, "state": "NEW"})
+        await self.broadcast(json.dumps(data))
+
     async def send_replay_frame(self) -> None:
         if self.replay is not None:
             await self.broadcast(self.replay.current_json())
@@ -124,6 +137,7 @@ class Hub:
                         await self.tick()
                     except Exception as exc:  # never let one bad scan kill the stream
                         print(f"[orbitron] scan failed: {exc!r}")
+                        await self.report_error(exc)
             else:
                 await self.wake.wait()
                 self.wake.clear()
@@ -229,6 +243,19 @@ def create_app() -> FastAPI:
             raise HTTPException(422, "scans must be 10-200")
         e = hub.engine
         return await asyncio.to_thread(compare_calibration, e.scenario, e.seed, dict(e.user_params), scans)
+
+    @app.post("/api/tracker")
+    async def tracker_settings(body: dict[str, Any]) -> dict[str, Any]:
+        """Switch association between GNN and JPDA live."""
+        assoc = body.get("association")
+        if assoc not in ("gnn", "jpda"):
+            raise HTTPException(422, "association must be 'gnn' or 'jpda'")
+        if assoc == "jpda":
+            _need("jpda")
+        async with hub.lock:
+            hub.engine.tracker_config.association = assoc
+            hub.engine.tracker.cfg.association = assoc
+        return {"association": assoc}
 
     # ---------- upgrade 5: import and export ----------
 

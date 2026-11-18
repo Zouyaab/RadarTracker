@@ -46,6 +46,8 @@ METRICS = [
     {"id": "track_losses", "label": "Track losses per run", "unit": "", "better": "lower"},
     {"id": "dark_recall", "label": "Dark targets found", "unit": "%", "better": "higher"},
     {"id": "warning_lead_s", "label": "Warning lead before closest approach", "unit": "s", "better": "higher"},
+    {"id": "mota", "label": "MOTA", "unit": "", "better": "higher"},
+    {"id": "idf1", "label": "IDF1", "unit": "", "better": "higher"},
 ]
 
 
@@ -89,6 +91,7 @@ def run_case(scenario: str, seed: int, method: str, scans: int) -> dict[str, Any
         "rmse_raw_m": m.rmse_raw_m, "rmse_m": m.rmse_track_m, "id_swaps": m.id_swaps,
         "false_tracks_per_100": 100.0 * m.false_tracks / m.scans, "track_losses": m.track_losses,
         "dark_recall": (100.0 * m.dark_detected / m.dark_total) if (fusion is not None and m.dark_total) else None,
+        "mota": m.mota, "idf1": m.idf1,
         "warning_lead_s": lead, "warned": first_warning is not None and first_warning <= 60.0,
         "conflict_case": scenario in CONFLICT_SCENARIOS,
     }

@@ -14,6 +14,7 @@ from .calibration import BiasEstimator
 from .explain import quality, track_explain
 from .zones import AlertBook, Runway, ZoneMonitor, corridor_polygons
 from .export import TrackLog
+from .track_alerts import TrackEventMonitor
 from .conflict import ConflictMonitor
 from .contracts import (
     Adsb,
@@ -83,6 +84,7 @@ class Engine:
         self.zone_monitor = ZoneMonitor()
         self.alert_book = AlertBook()
         self.track_log = TrackLog()  # upgrade 5
+        self.track_events = TrackEventMonitor()
         self._ended, self._lifetimes = [], {}
 
     def set_runway(self, **changes: Any) -> Runway:
@@ -113,6 +115,7 @@ class Engine:
         p = self.sim.params
         sa = math.radians(p.az_sigma_deg)
         t0 = time.perf_counter()
+        self.tracker.cfg.recovery = features.enabled("recovery")
         use_cal = features.enabled("calibration") and self.calibration.applied
         meas = []
         for pl in s.plots:
@@ -129,6 +132,8 @@ class Engine:
         if features.enabled("calibration"):
             self._observe_bias(s)
         alerts += self.conflict.process(self.tracker, s.t, s.scan)
+        if features.enabled("track_alerts"):
+            alerts += self.track_events.process(self.tracker, s.t, p.max_range, quality)
         if features.enabled("corridors"):
             alerts += self.zone_monitor.process(self.tracker.tracks.values(), self.corridors())
             alerts = self.alert_book.update(s.t, alerts)

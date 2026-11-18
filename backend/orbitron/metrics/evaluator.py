@@ -38,6 +38,9 @@ class ScanRecord:
     tracker_ms: float = 0.0
     dark_sq: float = 0.0
     dark_n: int = 0
+    gt: int = 0  # MOTA: ground-truth objects
+    fn: int = 0  # misses
+    fp: int = 0  # unmatched confirmed tracks
 
 
 @dataclass
@@ -62,6 +65,30 @@ class MetricsEvaluator:
     false_counted: set[int] = field(default_factory=set)
     scans: int = 0
     assignment: dict[int, int] = field(default_factory=dict)  # truth id -> track id this scan
+    truth_frames: dict[int, int] = field(default_factory=dict)  # IDF1: frames each true target was visible
+    track_frames: dict[int, int] = field(default_factory=dict)  # IDF1: frames each confirmed track existed
+    pair_frames: dict[tuple[int, int], int] = field(default_factory=dict)  # IDF1: frames (truth, track) matched
+
+    def idf1(self) -> float | None:
+        """IDF1 = 2 IDTP / (2 IDTP + IDFP + IDFN), IDTP from the best one-to-one truth/track ID mapping."""
+        if not self.truth_frames:
+            return None
+        truths = sorted(self.truth_frames)
+        tracks = sorted(self.track_frames)
+        idtp = 0
+        if tracks and self.pair_frames:
+            ti = {t: i for i, t in enumerate(truths)}
+            ki = {k: j for j, k in enumerate(tracks)}
+            M = np.zeros((len(truths), len(tracks)))
+            for (tr, tk), n in self.pair_frames.items():
+                if tr in ti and tk in ki:
+                    M[ti[tr], ki[tk]] = n
+            rows, cols = linear_sum_assignment(-M)
+            idtp = int(M[rows, cols].sum())
+        idfn = sum(self.truth_frames.values()) - idtp
+        idfp = sum(self.track_frames.values()) - idtp
+        denom = 2 * idtp + idfp + idfn
+        return 2 * idtp / denom if denom else None
 
     def update(
         self,
@@ -105,6 +132,21 @@ class MetricsEvaluator:
         self.assignment = assign
         assigned_tracks = set(assign.values())
 
+        # CLEAR-MOT counts (MOTA) and identity counts (IDF1). Birds are real objects: tracks on them are
+        # neither false positives nor scored.
+        bird_tracks = {assign[tid] for tid in assign if tid not in scored}
+        rec.gt = len(scored)
+        rec.fn = sum(1 for tid in scored if tid not in assign)
+        rec.fp = sum(1 for tk in confirmed if tk.id not in assigned_tracks)
+        for tid in scored:
+            self.truth_frames[tid] = self.truth_frames.get(tid, 0) + 1
+            if tid in assign:
+                key = (tid, assign[tid])
+                self.pair_frames[key] = self.pair_frames.get(key, 0) + 1
+        for tk in confirmed:
+            if tk.id not in bird_tracks:
+                self.track_frames[tk.id] = self.track_frames.get(tk.id, 0) + 1
+
         # False tracks.
         for tk in confirmed:
             if tk.id in assigned_tracks:
@@ -144,7 +186,8 @@ class MetricsEvaluator:
         self.records.append(rec)
         for name in ("raw_sq", "trk_sq", "tracker_ms", "dark_sq"):
             setattr(self.total, name, getattr(self.total, name) + getattr(rec, name))
-        for name in ("raw_n", "trk_n", "det_hits", "det_opps", "false_tracks", "id_swaps", "track_losses", "dark_n"):
+        for name in ("raw_n", "trk_n", "det_hits", "det_opps", "false_tracks", "id_swaps", "track_losses", "dark_n",
+                     "gt", "fn", "fp"):
             setattr(self.total, name, getattr(self.total, name) + getattr(rec, name))
 
         dark_states = [
@@ -161,6 +204,8 @@ class MetricsEvaluator:
             "confirmed_tracks": len(confirmed),
         }
         cum = self._values(self.total, self.scans, tracker_ms, extra)
+        idf1 = self.idf1()
+        cum.idf1 = round(idf1, 3) if idf1 is not None else None  # identity score over the whole run
         win = ScanRecord()
         for r in self.records:
             for name in vars(win):
@@ -179,6 +224,7 @@ class MetricsEvaluator:
             improvement_pct=round(imp, 1) if imp is not None else None,
             detection_rate=round(r.det_hits / r.det_opps, 3) if r.det_opps else None,
             dark_rmse_m=round(math.sqrt(r.dark_sq / r.dark_n), 1) if r.dark_n else None,
+            mota=round(1.0 - (r.fn + r.fp + r.id_swaps) / r.gt, 3) if r.gt else None,
             false_tracks=r.false_tracks,
             id_swaps=r.id_swaps,
             track_losses=r.track_losses,

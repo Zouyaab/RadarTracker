@@ -1,8 +1,8 @@
 """Upgrade 3: track quality and plain-language explanations built only from real numbers.
 
-Quality (0-100) = 100 * (0.40 hit ratio over the last 10 scans
-                       + 0.25 innovation consistency (mean NIS inside its chi-square 95% bounds)
-                       + 0.25 position certainty (1 at sigma <= 25 m, 0 at >= 200 m)
+Quality (0-100) = 100 * (0.50 hit score: (hit ratio over the last 10 scans - 0.5) / 0.5, clipped to [0, 1]
+                       + 0.20 innovation consistency (mean NIS inside its chi-square 95% bounds)
+                       + 0.20 position certainty (1 at sigma <= 25 m, 0 at >= 200 m)
                        + 0.10 age (full after 20 s)).
 GOOD >= 70, FAIR >= 40, else POOR.
 """
@@ -16,7 +16,7 @@ from scipy.stats import chi2
 
 from .tracking.tracker import Track, TrackerConfig
 
-W_HIT, W_NIS, W_SIGMA, W_AGE = 0.40, 0.25, 0.25, 0.10
+W_HIT, W_NIS, W_SIGMA, W_AGE = 0.50, 0.20, 0.20, 0.10
 
 
 def nis_bounds(k: int) -> tuple[float, float]:
@@ -42,11 +42,12 @@ def quality(trk: Track, t: float) -> dict[str, Any]:
     sigma_score = min(max(1.0 - (sigma - 25.0) / 175.0, 0.0), 1.0)
     age = t - trk.born_t
     age_score = min(age / 20.0, 1.0)
-    score = 100.0 * (W_HIT * hit_ratio + W_NIS * nis_score + W_SIGMA * sigma_score + W_AGE * age_score)
+    hit_score = min(max((hit_ratio - 0.5) / 0.5, 0.0), 1.0)  # half the scans missing = no confidence from hits
+    score = 100.0 * (W_HIT * hit_score + W_NIS * nis_score + W_SIGMA * sigma_score + W_AGE * age_score)
     level = "GOOD" if score >= 70 else "FAIR" if score >= 40 else "POOR"
     return {
         "score": round(score, 1), "level": level,
-        "hit_ratio": round(hit_ratio, 2), "hits": int(sum(trk.hit10)), "window": len(trk.hit10),
+        "hit_ratio": round(hit_ratio, 2), "hit_score": round(hit_score, 2), "hits": int(sum(trk.hit10)), "window": len(trk.hit10),
         "nis_mean": None if nis_mean is None else round(nis_mean, 2),
         "nis_bounds": None if lo is None else [round(lo, 2), round(hi, 2)],
         "nis_score": round(nis_score, 2),

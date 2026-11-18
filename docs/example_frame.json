@@ -332,9 +332,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 98.8,
+    "score": 99.0,
     "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 10,
     "window": 10,
     "nis_mean": 2.13,
@@ -348,9 +349,9 @@
     "age_s": 32.0,
     "age_score": 1.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -555,6 +556,7 @@
     "score": 100.0,
     "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 10,
     "window": 10,
     "nis_mean": 1.2,
@@ -568,9 +570,9 @@
     "age_s": 32.0,
     "age_score": 1.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -772,9 +774,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 95.0,
+    "score": 96.0,
     "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 10,
     "window": 10,
     "nis_mean": 0.88,
@@ -788,9 +791,9 @@
     "age_s": 32.0,
     "age_score": 1.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -984,9 +987,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 88.0,
+    "score": 70.0,
     "level": "GOOD",
     "hit_ratio": 0.7,
+    "hit_score": 0.4,
     "hits": 7,
     "window": 10,
     "nis_mean": 1.66,
@@ -1000,9 +1004,9 @@
     "age_s": 28.0,
     "age_score": 1.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -1188,9 +1192,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 92.0,
+    "score": 80.0,
     "level": "GOOD",
     "hit_ratio": 0.8,
+    "hit_score": 0.6,
     "hits": 8,
     "window": 10,
     "nis_mean": 1.93,
@@ -1204,9 +1209,9 @@
     "age_s": 24.0,
     "age_score": 1.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -1303,9 +1308,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 27.8,
+    "score": 12.0,
     "level": "POOR",
     "hit_ratio": 0.33,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 3,
     "nis_mean": null,
@@ -1316,9 +1322,9 @@
     "age_s": 4.0,
     "age_score": 0.2,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -1414,9 +1420,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 27.8,
+    "score": 12.0,
     "level": "POOR",
     "hit_ratio": 0.33,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 3,
     "nis_mean": null,
@@ -1427,9 +1434,9 @@
     "age_s": 4.0,
     "age_score": 0.2,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -1525,9 +1532,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 27.8,
+    "score": 12.0,
     "level": "POOR",
     "hit_ratio": 0.33,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 3,
     "nis_mean": null,
@@ -1538,9 +1546,9 @@
     "age_s": 4.0,
     "age_score": 0.2,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -1636,9 +1644,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 27.8,
+    "score": 12.0,
     "level": "POOR",
     "hit_ratio": 0.33,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 3,
     "nis_mean": null,
@@ -1649,9 +1658,9 @@
     "age_s": 4.0,
     "age_score": 0.2,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -1743,9 +1752,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 44.1,
-    "level": "FAIR",
+    "score": 19.5,
+    "level": "POOR",
     "hit_ratio": 0.5,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 2,
     "nis_mean": null,
@@ -1756,9 +1766,9 @@
     "age_s": 2.0,
     "age_score": 0.1,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -1850,9 +1860,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 42.4,
-    "level": "FAIR",
+    "score": 18.1,
+    "level": "POOR",
     "hit_ratio": 0.5,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 2,
     "nis_mean": null,
@@ -1863,9 +1874,9 @@
     "age_s": 2.0,
     "age_score": 0.1,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -1957,9 +1968,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 44.9,
-    "level": "FAIR",
+    "score": 20.1,
+    "level": "POOR",
     "hit_ratio": 0.5,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 2,
     "nis_mean": null,
@@ -1970,9 +1982,9 @@
     "age_s": 2.0,
     "age_score": 0.1,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2064,9 +2076,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 43.4,
-    "level": "FAIR",
+    "score": 18.9,
+    "level": "POOR",
     "hit_ratio": 0.5,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 2,
     "nis_mean": null,
@@ -2077,9 +2090,9 @@
     "age_s": 2.0,
     "age_score": 0.1,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2171,9 +2184,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 46.3,
-    "level": "FAIR",
+    "score": 21.2,
+    "level": "POOR",
     "hit_ratio": 0.5,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 2,
     "nis_mean": null,
@@ -2184,9 +2198,9 @@
     "age_s": 2.0,
     "age_score": 0.1,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2278,9 +2292,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 43.3,
-    "level": "FAIR",
+    "score": 18.9,
+    "level": "POOR",
     "hit_ratio": 0.5,
+    "hit_score": 0.0,
     "hits": 1,
     "window": 2,
     "nis_mean": null,
@@ -2291,9 +2306,9 @@
     "age_s": 2.0,
     "age_score": 0.1,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2381,9 +2396,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 68.5,
-    "level": "FAIR",
+    "score": 72.8,
+    "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2394,9 +2410,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2455,9 +2471,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 70.0,
-    "level": "FAIR",
+    "score": 74.0,
+    "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2468,9 +2485,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2529,9 +2546,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 75.1,
+    "score": 78.1,
     "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2542,9 +2560,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2603,9 +2621,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 71.7,
+    "score": 75.4,
     "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2616,9 +2635,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2677,9 +2696,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 67.6,
-    "level": "FAIR",
+    "score": 72.1,
+    "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2690,9 +2710,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2751,9 +2771,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 69.1,
-    "level": "FAIR",
+    "score": 73.3,
+    "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2764,9 +2785,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2825,9 +2846,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 72.8,
+    "score": 76.3,
     "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2838,9 +2860,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2899,9 +2921,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 68.2,
-    "level": "FAIR",
+    "score": 72.6,
+    "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2912,9 +2935,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -2973,9 +2996,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 72.5,
+    "score": 76.0,
     "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -2986,9 +3010,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -3047,9 +3071,10 @@
     "restricted_zone": false
    },
    "quality": {
-    "score": 70.2,
+    "score": 74.1,
     "level": "GOOD",
     "hit_ratio": 1.0,
+    "hit_score": 1.0,
     "hits": 1,
     "window": 1,
     "nis_mean": null,
@@ -3060,9 +3085,9 @@
     "age_s": 0.0,
     "age_score": 0.0,
     "weights": {
-     "hit": 0.4,
-     "nis": 0.25,
-     "sigma": 0.25,
+     "hit": 0.5,
+     "nis": 0.2,
+     "sigma": 0.2,
      "age": 0.1
     }
    },
@@ -3285,7 +3310,9 @@
   "dark_total": 2,
   "dark_delay_s": 16.0,
   "dark_rmse_m": 46.9,
-  "tracker_ms": 34.52,
+  "mota": 0.75,
+  "idf1": 0.857,
+  "tracker_ms": 12.28,
   "confirmed_tracks": 5,
   "scans": 17,
   "window": {
@@ -3300,7 +3327,9 @@
    "dark_total": 2,
    "dark_delay_s": 16.0,
    "dark_rmse_m": 46.9,
-   "tracker_ms": 34.52,
+   "mota": 0.75,
+   "idf1": null,
+   "tracker_ms": 12.28,
    "confirmed_tracks": 5,
    "scans": 17
   }

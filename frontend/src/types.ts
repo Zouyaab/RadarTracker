@@ -4,7 +4,7 @@
 export type TrackStatus = "tentative" | "confirmed" | "coasting";
 export type TrackClass = "cooperative" | "dark" | "clutter_suspect" | "unknown";
 export type AlertLevel = "advisory" | "caution" | "warning";
-export type AlertKind = "conflict" | "zone" | "adsb_mismatch";
+export type AlertKind = "conflict" | "zone" | "adsb_mismatch" | "track_lost" | "track_recovered" | "manoeuvre" | "low_confidence" | "system";
 export type TruthKind = "glider" | "light" | "drone" | "bird";
 
 export interface Plot {
@@ -118,6 +118,8 @@ export interface MetricValues {
   dark_total: number;
   dark_delay_s: number | null;
   dark_rmse_m?: number | null;
+  mota?: number | null;
+  idf1?: number | null;
   tracker_ms: number;
   confirmed_tracks: number;
   scans: number;

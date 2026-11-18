@@ -13,6 +13,9 @@ DEFAULTS: dict[str, bool] = {
     "corridors": True,  # upgrade 4: tests pass (test_corridors.py, ops.test.ts)
     "import_export": True,  # upgrade 5: tests pass (test_import.py, test_convert.py)
     "scale": True,  # upgrade 6: tests pass (test_scale.py)
+    "recovery": True,  # lost-target recovery (old ID back): tests pass (test_partials.py)
+    "track_alerts": True,  # tests pass (test_partials.py)  # lost / recovered / manoeuvre / low-confidence alerts
+    "jpda": True,  # tests pass (test_partials.py)  # JPDA association selectable from the UI/API (GNN stays the default)
 }
 
 

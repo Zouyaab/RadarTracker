@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, MapPinned, ShieldAlert, Siren } from "lucide-react";
+import { AlertTriangle, EyeOff, Gauge, MapPinned, Navigation, RotateCcw, ServerCrash, ShieldAlert, Siren } from "lucide-react";
 import { useStore } from "../store";
 import { alertSound } from "../audio";
 import type { Alert } from "../types";
@@ -15,6 +15,11 @@ function Icon({ a }: { a: Alert }) {
   const cls = "h-4 w-4 shrink-0";
   if (a.kind === "zone") return <MapPinned className={cls} aria-hidden />;
   if (a.kind === "adsb_mismatch") return <ShieldAlert className={cls} aria-hidden />;
+  if (a.kind === "track_lost") return <EyeOff className={cls} aria-hidden />;
+  if (a.kind === "track_recovered") return <RotateCcw className={cls} aria-hidden />;
+  if (a.kind === "manoeuvre") return <Navigation className={cls} aria-hidden />;
+  if (a.kind === "low_confidence") return <Gauge className={cls} aria-hidden />;
+  if (a.kind === "system") return <ServerCrash className={cls} aria-hidden />;
   return a.level === "warning" ? <Siren className={cls} aria-hidden /> : <AlertTriangle className={cls} aria-hidden />;
 }
 
@@ -71,7 +76,7 @@ export function AlertsPanel() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider">
                   <span>
-                    {a.level} · {a.kind === "adsb_mismatch" ? "ADS-B" : a.kind}
+                    {a.level} · {a.kind === "adsb_mismatch" ? "ADS-B" : a.kind.replace("_", " ")}
                   </span>
                   <span className="flex items-center gap-2">
                     {a.tcpa_s !== null && <span>{Math.round(a.tcpa_s)} s</span>}
