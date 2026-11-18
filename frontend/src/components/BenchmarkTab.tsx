@@ -4,6 +4,7 @@ import { FileDown, Play, RefreshCw } from "lucide-react";
 import { MOCK } from "../net/stream";
 import { METHOD_COLORS, bestMethod, chartRows, type BenchmarkResults } from "../benchmark";
 import { Panel } from "./ui";
+import { ScaleChart } from "./ScaleChart";
 
 type Status = { running: boolean; done: number; total: number; error: string | null };
 
@@ -99,6 +100,7 @@ export function BenchmarkTab() {
               <ChartCard title="ID swaps per run (lower is better)" res={res} metric="id_swaps" methods={methods.filter((m) => m !== "raw")} label={label} />
               <ChartCard title="False tracks per 100 scans (lower is better)" res={res} metric="false_tracks_per_100" methods={methods.filter((m) => m !== "raw")} label={label} />
             </div>
+            <ScaleChart />
             <Panel title="All results, mean ± 95% confidence interval (best per scenario highlighted)">
               <div className="overflow-x-auto">
                 <table className="w-full text-[12px]">

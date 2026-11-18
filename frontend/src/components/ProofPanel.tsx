@@ -81,6 +81,18 @@ export function ProofPanel() {
             </ResponsiveContainer>
           </div>
         </div>
+        {frame?.consistency && (
+          <div className="rounded-md border border-caution/40 bg-caution/5 p-2.5" data-testid="consistency-card">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-caution">Imported data: no ground truth</div>
+            <p className="mt-0.5 text-[10px] text-slate-400">Truth-based numbers above show N/A. Consistency checks instead:</p>
+            <dl className="mt-1 grid grid-cols-2 gap-1 font-mono text-[11px]">
+              <dt className="text-slate-500">Mean NIS (ideal 2.0)</dt><dd className="text-slate-200">{frame.consistency.mean_nis ?? "--"}</dd>
+              <dt className="text-slate-500">Mean track lifetime</dt><dd className="text-slate-200">{frame.consistency.mean_track_lifetime_s ?? "--"} s</dd>
+              <dt className="text-slate-500">Fragmented tracks</dt><dd className="text-slate-200">{frame.consistency.fragmented_tracks}</dd>
+              <dt className="text-slate-500">Confirmed now</dt><dd className="text-slate-200">{frame.consistency.confirmed_tracks}</dd>
+            </dl>
+          </div>
+        )}
         <CalibrationCard />
         <p className="text-[10px] leading-snug text-slate-500">
           Every number is computed live against simulated ground truth (seed {frame?.seed ?? "--"}), so any run can be reproduced exactly.

@@ -14,12 +14,23 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from .. import __version__, features
 from ..benchmark import RESULTS_PATH, render_report, run_benchmark, save
 from ..calibration.compare import compare_calibration
-from ..contracts import CalibrationRequest, ControlRequest, ParamsUpdate, RecordRequest, ReplayRequest, ScenarioRequest
+from ..importer import ImportFormatError, build_source
+from ..scale import SCALE_PATH
+from ..contracts import (
+    CalibrationRequest,
+    ControlRequest,
+    ImportRequest,
+    ParamsUpdate,
+    RecordRequest,
+    ReplayRequest,
+    RunwayRequest,
+    ScenarioRequest,
+)
 from ..recorder import FrameRing, ReplayState, list_recordings, load_recording, save_recording
 from ..engine import Engine
 from ..sim import REGISTRY, scenario_catalog
@@ -219,6 +230,77 @@ def create_app() -> FastAPI:
         e = hub.engine
         return await asyncio.to_thread(compare_calibration, e.scenario, e.seed, dict(e.user_params), scans)
 
+    # ---------- upgrade 5: import and export ----------
+
+    @app.post("/api/import")
+    async def import_data(req: ImportRequest) -> dict[str, Any]:
+        _need("import_export")
+        try:
+            build_source(req.plots_csv, req.adsb_csv, req.radar_lat, req.radar_lon,
+                         req.range_sigma, req.az_sigma_deg, req.max_range)  # validate before switching
+        except ImportFormatError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        make = lambda: build_source(req.plots_csv, req.adsb_csv, req.radar_lat, req.radar_lon,  # noqa: E731
+                                    req.range_sigma, req.az_sigma_deg, req.max_range)
+        async with hub.lock:
+            hub.replay = None
+            hub.engine.load_import(make)
+            hub.engine.export_origin = (req.radar_lat, req.radar_lon)
+            hub.ring.clear()
+        await hub.tick()
+        src = hub.engine.sim
+        return {"scenario": "imported", "scans": len(src.times), "adsb_reports": len(src.adsb),
+                "data_source": "imported"}
+
+    @app.get("/api/export/tracks.csv")
+    async def export_tracks_csv() -> Response:
+        _need("import_export")
+        return Response(hub.engine.track_log.csv(), media_type="text/csv",
+                        headers={"content-disposition": 'attachment; filename="orbitron_tracks.csv"'})
+
+    @app.get("/api/export/tracks.geojson")
+    async def export_tracks_geojson() -> JSONResponse:
+        _need("import_export")
+        lat0, lon0 = getattr(hub.engine, "export_origin", (None, None))
+        return JSONResponse(hub.engine.track_log.geojson(lat0, lon0, getattr(hub.engine.sim, "data_source", "simulated")),
+                            headers={"content-disposition": 'attachment; filename="orbitron_tracks.geojson"'})
+
+    @app.get("/api/export/alerts.csv")
+    async def export_alerts_csv() -> Response:
+        _need("import_export")
+        return Response(hub.engine.alert_book.csv(), media_type="text/csv",
+                        headers={"content-disposition": 'attachment; filename="orbitron_alerts.csv"'})
+
+    # ---------- upgrade 4: corridors and alert workflow ----------
+
+    @app.post("/api/runway")
+    async def runway(req: RunwayRequest) -> dict[str, Any]:
+        _need("corridors")
+        async with hub.lock:
+            rw = hub.engine.set_runway(**req.model_dump(exclude_none=True))
+            return {"runway": vars(rw), "zones": hub.engine.corridors()}
+
+    @app.post("/api/alerts/{alert_id}/ack")
+    async def ack_alert(alert_id: str) -> dict[str, Any]:
+        _need("corridors")
+        async with hub.lock:
+            try:
+                rec = hub.engine.alert_book.ack(alert_id, hub.engine.sim.t)
+            except KeyError as exc:
+                raise HTTPException(404, f"no active alert '{alert_id}'") from exc
+        return vars(rec)
+
+    @app.get("/api/alerts/log")
+    async def alert_log() -> list[dict[str, Any]]:
+        _need("corridors")
+        return hub.engine.alert_book.log()
+
+    @app.get("/api/alerts/log.csv")
+    async def alert_log_csv() -> Response:
+        _need("corridors")
+        return Response(hub.engine.alert_book.csv(), media_type="text/csv",
+                        headers={"content-disposition": 'attachment; filename="orbitron_alert_log.csv"'})
+
     @app.get("/api/recordings")
     async def recordings() -> list[dict[str, Any]]:
         _need("replay")
@@ -365,6 +447,13 @@ def create_app() -> FastAPI:
         if res is None:
             raise HTTPException(404, "no benchmark yet: press Run benchmark or run `python -m orbitron.benchmark`")
         return JSONResponse(res)
+
+    @app.get("/api/benchmark/scale")
+    async def benchmark_scale() -> JSONResponse:
+        _need("scale")
+        if not SCALE_PATH.exists():
+            raise HTTPException(404, "no scale benchmark yet: run `python -m orbitron.scale`")
+        return JSONResponse(json.loads(SCALE_PATH.read_text(encoding="utf-8")))
 
     @app.get("/api/benchmark/status")
     async def benchmark_status() -> dict[str, Any]:

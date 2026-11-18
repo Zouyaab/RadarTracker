@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..contracts import Alert
+from ..explain import conflict_explain
 from ..tracking.tracker import Track, Tracker
 from .cpa import cpa, conflict_probability
 
@@ -94,6 +95,8 @@ class ConflictMonitor:
                         x=float(mid[0]), y=float(mid[1]),
                         message=f"{_label(ta)} and {_label(tb)}: closest approach {dcpa:.0f} m in {tcpa:.0f} s "
                                 f"(P={prob:.0%})",
+                        explain=conflict_explain(dcpa, tcpa, prob, LEVELS[st.raised], self.cfg.separation_m,
+                                                 self.cfg.n_samples, self.cfg.thresholds),
                     ))
         # Pairs no longer evaluated (track deleted or far apart) are forgotten.
         for key in list(self.pairs):

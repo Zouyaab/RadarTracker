@@ -62,6 +62,8 @@ class Track(BaseModel):
     history: list[list[float]]
     predicted: list[list[float]]
     flags: TrackFlags
+    quality: dict[str, Any] | None = None  # upgrade 3
+    explain: dict[str, Any] | None = None  # upgrade 3
 
 
 class Truth(BaseModel):
@@ -86,6 +88,8 @@ class Alert(BaseModel):
     x: float
     y: float
     message: str = ""
+    explain: dict[str, Any] | None = None  # upgrade 3
+    state: Literal["NEW", "ACKNOWLEDGED", "CLEARED"] | None = None  # upgrade 4 alert workflow
 
 
 class Zone(BaseModel):
@@ -147,6 +151,8 @@ class Frame(BaseModel):
     mode: Literal["live", "replay"] = "live"  # upgrade 1 (optional, additive)
     replay: ReplayInfo | None = None
     calibration: dict[str, Any] | None = None  # upgrade 2: bias estimate state
+    data_source: Literal["simulated", "imported"] = "simulated"  # upgrade 5
+    consistency: dict[str, Any] | None = None  # upgrade 5: truth-free metrics for imported data
     params: Params
     plots: list[Plot]
     adsb: list[Adsb]
@@ -172,6 +178,23 @@ class ParamsUpdate(BaseModel):
     adsb_dropout: float | None = Field(default=None, ge=0, le=1)
     range_bias: float | None = Field(default=None, ge=-500, le=500)  # upgrade 2: inject radar bias
     az_bias_deg: float | None = Field(default=None, ge=-5, le=5)
+
+
+class ImportRequest(BaseModel):
+    plots_csv: str = Field(min_length=1, max_length=20_000_000)
+    adsb_csv: str | None = Field(default=None, max_length=20_000_000)
+    radar_lat: float | None = Field(default=None, ge=-90, le=90)
+    radar_lon: float | None = Field(default=None, ge=-180, le=180)
+    range_sigma: float = Field(default=30.0, gt=0, le=1000)
+    az_sigma_deg: float = Field(default=0.5, gt=0, le=10)
+    max_range: float = Field(default=15000.0, gt=1000, le=400000)
+
+
+class RunwayRequest(BaseModel):
+    x: float | None = Field(default=None, ge=-10000, le=10000)
+    y: float | None = Field(default=None, ge=-10000, le=10000)
+    heading_deg: float | None = Field(default=None, ge=0, lt=360)
+    length_m: float | None = Field(default=None, ge=300, le=5000)
 
 
 class CalibrationRequest(BaseModel):

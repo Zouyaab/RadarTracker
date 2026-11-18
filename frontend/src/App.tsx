@@ -11,6 +11,8 @@ import { TopBar } from "./components/TopBar";
 import { TrackDetail } from "./components/TrackDetail";
 import { TrackTable } from "./components/TrackTable";
 import { Timeline } from "./components/Timeline";
+import { ExplainDrawer } from "./components/ExplainDrawer";
+import { RadarToolbar } from "./components/RadarToolbar";
 import { replay } from "./replay/controller";
 import { startStream } from "./net/stream";
 import { useStore } from "./store";
@@ -69,6 +71,7 @@ export default function App() {
           void api.control(null, 4);
           break;
         case "escape":
+          s.setExplain(null);
           s.select(null);
           s.setDrawer(false);
           break;
@@ -87,15 +90,17 @@ export default function App() {
           <div className="relative flex min-h-0 min-w-0 flex-col gap-1.5">
             <div className="relative min-h-0 flex-1">
               <RadarScope />
+              <RadarToolbar />
               <ConnectionOverlay />
               <ControlsDrawer />
             </div>
             <Legend />
           </div>
-          <div className="grid min-h-0 grid-rows-[minmax(120px,1fr)_minmax(140px,1.2fr)_auto] gap-2.5">
+          <div className="relative grid min-h-0 grid-rows-[minmax(120px,1fr)_minmax(140px,1.2fr)_auto] gap-2.5">
             <AlertsPanel />
             <TrackTable />
             <TrackDetail />
+            <ExplainDrawer />
           </div>
         </main>
       ) : (

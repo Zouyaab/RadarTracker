@@ -42,6 +42,36 @@ export interface Track {
   history: [number, number][];
   predicted: [number, number][];
   flags: { adsb_mismatch: boolean; restricted_zone: boolean };
+  quality?: TrackQuality | null; // upgrade 3
+  explain?: TrackExplain | null;
+}
+
+export interface TrackQuality {
+  score: number;
+  level: "GOOD" | "FAIR" | "POOR";
+  hit_ratio: number;
+  hits: number;
+  window: number;
+  nis_mean: number | null;
+  nis_bounds: [number, number] | null;
+  nis_score: number;
+  sigma_m: number;
+  sigma_score: number;
+  age_s: number;
+  age_score: number;
+  weights: { hit: number; nis: number; sigma: number; age: number };
+}
+
+export interface TrackExplain {
+  last_plot_id: number | null;
+  d2: number | null;
+  gate: number;
+  gate_center: [number, number] | null;
+  gate_cov: [[number, number], [number, number]] | null;
+  candidates: { plot_id: number; d2: number; inside: boolean }[];
+  adsb_sigma: number | null;
+  adsb_near: string | null;
+  reasons: string[];
 }
 
 export interface Truth {
@@ -66,6 +96,8 @@ export interface Alert {
   x: number;
   y: number;
   message: string;
+  state?: "NEW" | "ACKNOWLEDGED" | "CLEARED" | null; // upgrade 4
+  explain?: { reason: string; cpa_m?: number; tcpa_s?: number; prob?: number; separation_m?: number; samples?: number; rule?: { tcpa_below_s: number; prob_above: number } } | null;
 }
 
 export interface Zone {
@@ -143,6 +175,8 @@ export interface Frame {
   mode?: "live" | "replay"; // upgrade 1
   replay?: ReplayInfo | null;
   calibration?: CalibrationState | null; // upgrade 2
+  data_source?: "simulated" | "imported"; // upgrade 5
+  consistency?: { mean_nis: number | null; nis_expected: number; confirmed_tracks: number; mean_track_lifetime_s: number | null; fragmented_tracks: number } | null;
   params: Params;
   plots: Plot[];
   adsb: Adsb[];

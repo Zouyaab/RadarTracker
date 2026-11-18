@@ -269,6 +269,29 @@ def build_busy_terminal() -> ScenarioSpec:
     )
 
 
+def build_scale(n: int) -> Callable[[], ScenarioSpec]:
+    """Upgrade 6: n straight-flying targets spread over 2-14 km, clutter proportional to n (0.6 per target)."""
+
+    def build() -> ScenarioSpec:
+        rng = np.random.default_rng(1000 + n)  # fixed layout per size
+        targets = []
+        for i in range(n):
+            r = 2000.0 + 12000.0 * math.sqrt(rng.random())
+            a = 2 * math.pi * rng.random()
+            coop = i % 3 != 0
+            targets.append(Target(
+                i + 1, "light" if coop else "drone", coop,
+                _state(r * math.sin(a), r * math.cos(a), 25.0 + 55.0 * rng.random(), 360.0 * rng.random()),
+                ConstantVelocity(), icao=f"SC{i:04d}" if coop else None,
+            ))
+        return ScenarioSpec(f"scale_{n}", f"Scale test ({n} targets)", f"{n} targets with {0.6 * n:.0f} clutter plots per scan.",
+                            targets, [RUNWAY_ZONE], params={"clutter_rate": 0.6 * n})
+
+    return build
+
+
+SCALE_SIZES = (10, 50, 100, 200, 500)
+
 REGISTRY: dict[str, Callable[[], ScenarioSpec]] = {
     "normal": build_normal,
     "crossing": build_crossing,
@@ -279,6 +302,7 @@ REGISTRY: dict[str, Callable[[], ScenarioSpec]] = {
     "stress": build_stress,
     "swarm": build_swarm,
     "busy_terminal": build_busy_terminal,
+    **{f"scale_{n}": build_scale(n) for n in SCALE_SIZES},
 }
 
 

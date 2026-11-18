@@ -32,6 +32,29 @@ history [[x, y]] (last 30), predicted [[x, y]] (next 60 s every 5 s), flags {ads
 `{rmse_raw_m, rmse_track_m, improvement_pct, detection_rate, false_tracks, id_swaps, track_losses,
 dark_detected, dark_total, dark_delay_s, tracker_ms, confirmed_tracks, scans, window {...same fields}}`
 
+## Additive fields from the upgrades (all optional; older frames stay valid)
+
+| Field | Upgrade | Notes |
+|---|---|---|
+| `mode` (`live` / `replay`), `replay {name, index, total, playing, speed}` | 1 | Replayed frames are byte-identical to the recorded ones apart from `mode`, `replay`, `running`, `speed` |
+| `calibration {enabled, applied, pairs, range_bias_m, az_bias_deg, *_stderr, converged, converged_at_s, rejected, quarantined, injected}` | 2 | `injected` is simulated ground truth (UI shows it only with Show truth) |
+| `params.range_bias`, `params.az_bias_deg`, `metrics.dark_rmse_m` | 2 | |
+| `tracks[].quality {score, level, hit_ratio, nis_mean, nis_bounds, sigma_m, age_s, …}` | 3 | |
+| `tracks[].explain {last_plot_id, d2, gate, gate_center, gate_cov, candidates[], adsb_sigma, adsb_near, reasons[]}` | 3 | Every number in `reasons` comes from these fields |
+| `alerts[].explain {reason, cpa_m, tcpa_s, prob, separation_m, samples, rule}` | 3 | |
+| `alerts[].state` (`NEW` / `ACKNOWLEDGED`), zones of `type: corridor` | 4 | |
+| `data_source` (`simulated` / `imported`), `consistency {mean_nis, mean_track_lifetime_s, fragmented_tracks, …}` | 5 | |
+
+## Upgrade endpoints
+
+`GET /api/features` · `POST /api/record {action: start|stop|save|clear, name}` · `GET /api/recordings` ·
+`POST /api/replay {action: load|play|pause|seek|step|speed|live, name, index, delta, speed}` (`name: "__buffer__"` replays the live buffer) ·
+`GET /api/replay/status|timeline|frame/{i}` · `POST /api/calibration {enabled, reset}` · `GET /api/calibration/compare?scans=` ·
+`POST /api/runway {x, y, heading_deg, length_m}` · `POST /api/alerts/{id}/ack` · `GET /api/alerts/log`, `/api/alerts/log.csv` ·
+`POST /api/import {plots_csv, adsb_csv, radar_lat, radar_lon, range_sigma, az_sigma_deg}` (422 with a readable message on bad CSV) ·
+`GET /api/export/tracks.csv`, `/api/export/tracks.geojson`, `/api/export/alerts.csv` · `GET /api/benchmark/scale`.
+A switched-off feature returns 404 on its endpoints.
+
 ## REST
 
 | Endpoint | Body | Result |

@@ -10,6 +10,7 @@ export function TrackTable() {
   const tracks = useStore((s) => s.frame?.tracks ?? NO_TRACKS);
   const selectedId = useStore((s) => s.selectedId);
   const select = useStore((s) => s.select);
+  const setExplain = useStore((s) => s.setExplain);
   const confirmed = tracks
     .filter((t) => t.status !== "tentative")
     .sort((a, b) => ORDER[a.klass] - ORDER[b.klass] || a.id - b.id);
@@ -27,6 +28,7 @@ export function TrackTable() {
               <th className="px-1 py-1 text-right font-medium">Hdg</th>
               <th className="px-1 py-1 text-right font-medium">Age</th>
               <th className="px-2 py-1 text-left font-medium">ICAO</th>
+              <th className="px-1 py-1" aria-label="Explain" />
             </tr>
           </thead>
           <tbody className="font-mono">
@@ -50,11 +52,25 @@ export function TrackTable() {
                   {t.icao ?? <span className="text-slate-600">--</span>}
                   {t.flags.adsb_mismatch && <span className="ml-1 text-caution">!</span>}
                 </td>
+                <td className="px-1 py-1 text-right">
+                  {t.explain && (
+                    <button
+                      data-testid={`why-track-${t.id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setExplain({ kind: "track", id: t.id });
+                      }}
+                      className="rounded border border-advisory/50 px-1 font-sans text-[10px] text-advisory hover:bg-advisory/15"
+                    >
+                      Why?
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
             {confirmed.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-2 py-4 text-center font-sans text-slate-500">Waiting for tracks to confirm (3 hits in 5 scans)…</td>
+                <td colSpan={7} className="px-2 py-4 text-center font-sans text-slate-500">Waiting for tracks to confirm (3 hits in 5 scans)…</td>
               </tr>
             )}
           </tbody>

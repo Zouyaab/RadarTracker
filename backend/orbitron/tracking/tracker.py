@@ -11,6 +11,7 @@ from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
+from scipy.spatial import cKDTree
 from scipy.stats import chi2
 
 from .association import gnn_assign, mahalanobis_matrix
@@ -37,6 +38,7 @@ class TrackerConfig:
     max_misses: int = 3
     init_velocity_sigma: float = 50.0
     history_len: int = 30
+    pregate: bool = True  # upgrade 6: KD-tree pre-gating (identical results, faster at scale)
     max_speed: float = 120.0  # m/s; faster tracks are physically implausible here (clutter chains)
     slow_window: int = 5
     clutter_window: int = 10
@@ -82,6 +84,14 @@ class Track:
     last_R: np.ndarray | None = None
     last_plot_id: int | None = None  # id of that plot (upgrades 2 and 3)
     last_d2: float | None = None  # its squared Mahalanobis distance at association
+    candidates: list = field(default_factory=list)  # upgrade 3: [(plot_id, d2)] three cheapest plots
+    gate_center: np.ndarray | None = None  # predicted position the gate was centred on
+    gate_cov: np.ndarray | None = None  # innovation covariance S = P_pred + R
+    adsb_sigma: float | None = None  # distance to the nearest ADS-B report in sigmas (set by fusion)
+    adsb_near: str | None = None
+    silent_s: float = 0.0  # seconds without an ADS-B match since confirmation (set by fusion)
+    hit10: deque = field(init=False)
+    nis_hist: deque = field(init=False)
     hits: deque = field(init=False)
     history: deque = field(init=False)
     speed_hist: deque = field(init=False)
@@ -92,6 +102,8 @@ class Track:
         self.history = deque(maxlen=self.history_len)
         self.speed_hist = deque(maxlen=15)
         self.heading_hist = deque(maxlen=15)
+        self.hit10 = deque([True], maxlen=10)
+        self.nis_hist = deque(maxlen=10)
         self.last_hit_t = self.born_t
         self.history.append((float(self.filt.x[0]), float(self.filt.x[1])))
 
@@ -158,9 +170,38 @@ class Tracker:
         cov = np.array([self.tracks[t].P[:2, :2] for t in tids])
         z = np.array([meas[i].z for i in free])
         R = np.array([meas[i].R for i in free])
-        d2 = mahalanobis_matrix(pos, cov, z, R)
+        if self.cfg.pregate and len(tids) * len(free) > 400:
+            d2 = self._pregated_d2(pos, cov, z, R)
+        else:
+            d2 = mahalanobis_matrix(pos, cov, z, R)
+        # Upgrade 3 (explain): keep the predicted gate and the three cheapest candidate plots per track.
+        for row, tid in enumerate(tids):
+            trk = self.tracks[tid]
+            order = np.argsort(d2[row])[:3]
+            trk.candidates = [(meas[free[c]].plot_id, float(d2[row, c])) for c in order]
+            trk.gate_center = pos[row].copy()
+            trk.gate_cov = cov[row] + R[order[0]] if len(order) else None
         pairs, _, free_cols = gnn_assign(d2, self.cfg.gate)
         return {tids[r]: free[c] for r, c in pairs}, [free[c] for c in free_cols]
+
+    def _pregated_d2(self, pos: np.ndarray, cov: np.ndarray, z: np.ndarray, R: np.ndarray) -> np.ndarray:
+        """Upgrade 6: spatial pre-gating with a KD-tree before the Mahalanobis cost matrix.
+
+        d2 = nu^T S^-1 nu >= |nu|^2 / lambda_max(S) and lambda_max(S) <= lambda_max(P) + lambda_max(R), so a plot
+        farther than sqrt(gate * (lambda_max(P) + max lambda_max(R))) can never pass the gate. Those pairs get
+        an infinite cost, which the assignment treats exactly like a gated-out pair: results are identical.
+        """
+        lam_p = np.linalg.eigvalsh(cov)[:, -1]
+        lam_r = float(np.linalg.eigvalsh(R)[:, -1].max())
+        radius = np.sqrt(self.cfg.gate * (lam_p + lam_r)) * 1.0001
+        tree = cKDTree(z)
+        d2 = np.full((len(pos), len(z)), np.inf)
+        for row, (p, rad) in enumerate(zip(pos, radius)):
+            cols = tree.query_ball_point(p, rad)
+            if cols:
+                cols = np.asarray(cols)
+                d2[row, cols] = mahalanobis_matrix(p[None, :], cov[row][None], z[cols], R[cols])[0]
+        return d2
 
     def step(self, t: float, meas: list[Measurement]) -> dict[int, int]:
         """Run one scan. Returns {plot_id: track_id} for every plot that updated or started a track."""
@@ -184,6 +225,8 @@ class Tracker:
                 trk.last_z, trk.last_R, trk.last_plot_id = m.z, m.R, m.plot_id
                 nu, S = trk.filt.innovation(m.z, m.R)
                 trk.last_d2 = float(nu @ np.linalg.solve(S, nu))
+                trk.nis_hist.append(trk.last_d2)
+                trk.hit10.append(True)
                 trk.last_nis = trk.filt.update(m.z, m.R)
                 trk.hits.append(True)
                 trk.misses = 0
@@ -197,6 +240,7 @@ class Tracker:
             else:
                 trk.last_z = trk.last_R = None
                 trk.last_plot_id = trk.last_d2 = None
+                trk.hit10.append(False)
                 trk.filt.miss()
                 trk.hits.append(False)
                 trk.misses += 1

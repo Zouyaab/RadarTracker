@@ -12,7 +12,20 @@ Say only the numbers that are on screen.
 | 3:30–4:15 | Open **Controls**, hand the mouse to a judge: **Try to break it**, then **ADS-B spoofing** scenario. | "Everything is live and seeded, so you can try to break it. In the spoof scenario, the aircraft's ADS-B drifts away from where radar sees it, and we flag it within seconds." |
 | 4:15–5:00 | **Benchmark** tab. | Read the headline sentence. "100 seeded runs against a classic nearest-neighbour tracker, with confidence intervals. It's a safety tool for airfields that can't afford secondary radar everywhere." |
 
+## Optional segments with the upgrades (swap in if time allows)
+
+| Show | Say |
+|---|---|
+| Click **Why?** on a DARK track; the gate ellipse appears on the scope | "Every decision is explained with its numbers: the plot was inside the 99% gate at d² 0.12, no ADS-B within 3.7 σ for 12 s, so DARK." |
+| Controls → **Inject test bias (60 m, 1.0°)** on **Busy terminal airspace**, then **Measure before/after** | "A misaligned radar. ADS-B aircraft reveal the bias; it converges in about half a minute and dark-target error drops." Turn on Show truth to compare with the injected value. |
+| **Dark glider conflict**: press **ACK** on the warning, then the **What-if** tool on two tracks | "Acknowledged alerts stop flashing but come back if they get worse. Operators can ask what-if for any pair." |
+| Timeline → **Scrub back** to the warning | "Every scan is recorded; we can scrub back to the moment the warning fired." |
+| Benchmark tab → scalability chart | "200 targets fit inside one 2-second scan on a laptop." |
+
 ## Backup plan
+
+* **Backup demo with no backend:** `python run.py --backup` → open http://localhost:8080 → Load recording… →
+  demo_dark_glider_conflict / demo_crossing / demo_drone_incursion. Works with Wi-Fi off and the server stopped.
 
 * If the browser has issues: `GET /api/report` opens the self-contained HTML benchmark report offline.
 * If the server dies: `python run.py --no-build` restarts in a few seconds; the UI reconnects by itself.

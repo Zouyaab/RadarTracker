@@ -24,6 +24,10 @@ process at **http://localhost:8000** and opens the browser. It runs fully offlin
 | `python run.py --dev` | Backend on :8000 + Vite hot-reload UI on :5173 |
 | `python run.py --test` | All backend (pytest) and frontend (vitest) tests |
 | `python run.py --bench` | Monte Carlo benchmark, writes `backend/benchmark_results.json` and `benchmark_report.html` |
+| `python run.py --backup` | **No backend**: serves the built UI on :8080 to play the committed demo recordings (backup demo) |
+| `python run.py --test --e2e` | Also runs the Playwright browser tests (uses the installed Microsoft Edge) |
+| `cd backend && python -m orbitron.scale` | Scalability benchmark (writes `backend/scale_results.json`) |
+| `python scripts/make_demo_recordings.py` | Re-create the three demo recordings from fixed seeds |
 
 Frontend only, no Python: `cd frontend && set VITE_MOCK=1 && npm run dev` (macOS/Linux: `VITE_MOCK=1 npm run dev`).
 
@@ -79,11 +83,25 @@ Other measured checks from the test suite (`python run.py --test`):
 * ADS-B fusion lowers track RMSE from 38.8 m (radar only) to 30.1 m (20 seeds, crossing scenario).
 * Zero false conflict warnings in heavy clutter over 20 seeds × 60 scans.
 
+## Upgrades (each behind a feature flag, all ON)
+
+Switch any off with an environment variable, e.g. `ORBITRON_FEATURES="calibration=0,scale=0"`. `GET /api/features` shows the state.
+
+| Upgrade | Flag | What it does | Measured |
+|---|---|---|---|
+| 1. Record, replay, scrub | `replay` | Last 2000 frames buffered; save/load `recordings/*.jsonl.gz`; timeline with red/amber alert ticks, ←/→ step, prev/next alert; backup demos play **in the browser with no backend** (`python run.py --backup`) | 100 recorded scans replay identical; recordings 224–336 kB |
+| 2. ADS-B radar calibration | `calibration` | Estimates radar range/azimuth bias from ADS-B vs raw plots, rejects outliers, quarantines spoofed aircraft, corrects every plot after 20 pairs | 60 m / 1.0° injected: normal scenario at 120 s 20/20 seeds within 10%; at 60 s 15/20 (range), 19/20 (az) — see limits; dark-target RMSE 165.3 → 93.9 m |
+| 3. Explain and track quality | `explain` | `tracks[].quality` (0–100, GOOD/FAIR/POOR) and `tracks[].explain`, `alerts[].explain`; Why? drawer; 99% gate ellipse with green/red candidate plots | mean quality 80.2 at Pd 0.3 vs 93.1 at Pd 0.9 (20 seeds) |
+| 4. Corridors and alert workflow | `corridors` | 3 km × 600 m approach corridors at both runway ends + circuit area; NEW/ACKNOWLEDGED/CLEARED with re-escalation; alert log CSV; WebAudio beeps; what-if CPA and ruler tools | dark track in a corridor warns within 2 scans; no duplicate alerts over 100 scans |
+| 5. Import and export | `import_export` | `POST /api/import` plots/ADS-B CSV (lat/lon converted), IMPORTED DATA badge, consistency metrics; SBS-1/OpenSky converter; tracks CSV/GeoJSON, alerts CSV | simulate → export → import gives identical tracks (0.000 m) |
+| 6. Scalability | `scale` | `scale_10…scale_500`; KD-tree pre-gating (identical results); `GET /api/benchmark/scale` and chart | 200 targets 0.9–1.6 s/scan (inside the 2 s budget); 500 targets 4.6 s with pre-gating vs 10.6 s without (not real time) |
+
 ## Scenarios
 
 `normal`, `crossing` (two aircraft at 30°, true closest approach 150 m at t = 60 s), `heavy_clutter`,
 `dark_glider_conflict` (glider with no transponder passes 200 m from an aircraft at t = 60 s),
-`drone_incursion` (dark drone enters the runway zone), `adsb_spoof`, `stress`, `swarm` (40 targets).
+`drone_incursion` (dark drone enters the runway zone), `adsb_spoof`, `stress`, `swarm` (40 targets),
+`busy_terminal` (8 ADS-B aircraft, used for calibration), `scale_10` … `scale_500`.
 
 ## API
 

@@ -24,6 +24,7 @@ export function ControlsDrawer() {
   const editing = useRef(0);
   const timer = useRef<number | undefined>(undefined);
   const [seed, setSeed] = useState("");
+  const [runwayHdg, setRunwayHdg] = useState(90);
 
   // Follow the server's values unless the user is mid-drag.
   useEffect(() => {
@@ -46,7 +47,7 @@ export function ControlsDrawer() {
   if (!open) return null;
   return (
     <aside
-      className="absolute right-3 top-3 z-20 flex max-h-[calc(100%-24px)] w-[300px] flex-col rounded-lg border border-ink-600 bg-ink-900/97 shadow-2xl shadow-black/60 backdrop-blur"
+      className="absolute right-3 top-3 z-20 flex max-h-[calc(100%-24px)] w-[300px] flex-col rounded-lg border border-ink-600 bg-ink-900 shadow-2xl shadow-black/60 backdrop-blur"
       aria-label="Controls"
       data-testid="controls-drawer"
     >
@@ -75,6 +76,15 @@ export function ControlsDrawer() {
             >
               Inject test bias (60 m, 1.0°)
             </button>
+          </section>
+        )}
+        {features.corridors && (
+          <section>
+            <h3 className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Runway (approach corridors)</h3>
+            <Slider testId="slider-runway-heading" label="Runway heading" value={runwayHdg} min={0} max={350} step={10} unit="°" onChange={(v) => {
+              setRunwayHdg(v);
+              void fetch("/api/runway", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ heading_deg: v }) });
+            }} />
           </section>
         )}
         <section>

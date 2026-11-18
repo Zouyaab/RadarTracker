@@ -21,7 +21,7 @@ from scipy.stats import chi2
 from ..contracts import Alert
 from ..geometry import point_in_polygon
 from ..sim.simulator import AdsbMsg
-from ..tracking.association import gnn_assign, mahalanobis_matrix
+from ..tracking.association import gnn_assign, mahalanobis_matrix  # noqa: F401  (also used for explain)
 from ..tracking.tracker import Track, Tracker
 
 
@@ -150,8 +150,22 @@ class AdsbFusion:
         # 3. Classify every track and raise ADS-B / zone alerts.
         by_track = {lk.track_id: lk for lk in self.links.values()}
         healthy = self.feed_healthy(t)
+        self.last_healthy = healthy
         alerts: list[Alert] = []
-        for trk in tracks.values():
+        # Upgrade 3 (explain): distance to the nearest ADS-B report, in sigmas of S = P_pos + R_adsb (vectorised).
+        tlist = list(tracks.values())
+        rep = [(icao, *predicted(m)) for icao, m in latest.items()]
+        if tlist and rep:
+            d2 = mahalanobis_matrix(np.array([tr.x[:2] for tr in tlist]), np.array([tr.P[:2, :2] for tr in tlist]),
+                                    np.array([r[1] for r in rep]), np.array([r[2] for r in rep]))
+            best = np.argmin(d2, axis=1)
+        for k, trk in enumerate(tlist):
+            if tlist and rep:
+                trk.adsb_sigma, trk.adsb_near = float(np.sqrt(max(d2[k, best[k]], 0.0))), rep[best[k]][0]
+            else:
+                trk.adsb_sigma, trk.adsb_near = None, None
+        for trk in tlist:
+            trk.silent_s = t - max(trk.confirmed_t or t, self.last_match_t.get(trk.id, -1e9))
             link = by_track.get(trk.id)
             trk.icao = link.icao if link else None
             trk.adsb_mismatch = bool(link and link.mismatch)

@@ -25,6 +25,8 @@
    "az_bias_deg": 0.0
   }
  },
+ "data_source": "simulated",
+ "consistency": null,
  "params": {
   "range_sigma": 30.0,
   "az_sigma_deg": 0.5,
@@ -328,6 +330,73 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 98.8,
+    "level": "GOOD",
+    "hit_ratio": 1.0,
+    "hits": 10,
+    "window": 10,
+    "nis_mean": 2.13,
+    "nis_bounds": [
+     0.96,
+     3.42
+    ],
+    "nis_score": 1.0,
+    "sigma_m": 33.7,
+    "sigma_score": 0.95,
+    "age_s": 32.0,
+    "age_score": 1.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": 180,
+    "d2": 3.47,
+    "gate": 9.21,
+    "gate_center": [
+     6409.6,
+     -5236.5
+    ],
+    "gate_cov": [
+     [
+      4190.4,
+      3065.3
+     ],
+     [
+      3065.3,
+      5626.9
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 180,
+      "d2": 3.47,
+      "inside": true
+     },
+     {
+      "plot_id": 186,
+      "d2": 1625.87,
+      "inside": false
+     },
+     {
+      "plot_id": 188,
+      "d2": 2849.06,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 469.3,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Confirmed: 6 of the last 6 scans had a plot (needs 4 of 6).",
+     "Last plot P180 associated at d\u00b2 = 3.5 (gate 9.21, 99%).",
+     "No ADS-B within 3.7 \u03c3 for 26 s while the feed is healthy (nearest ADS-B is 469.3 \u03c3 away), so DARK.",
+     "IMM: 57% manoeuvring at 9.9 m/s, heading 27\u00b0."
+    ]
    }
   },
   {
@@ -481,6 +550,73 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 100.0,
+    "level": "GOOD",
+    "hit_ratio": 1.0,
+    "hits": 10,
+    "window": 10,
+    "nis_mean": 1.2,
+    "nis_bounds": [
+     0.96,
+     3.42
+    ],
+    "nis_score": 1.0,
+    "sigma_m": 21.2,
+    "sigma_score": 1.0,
+    "age_s": 32.0,
+    "age_score": 1.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": 190,
+    "d2": 1.33,
+    "gate": 9.21,
+    "gate_center": [
+     -3957.5,
+     2283.7
+    ],
+    "gate_cov": [
+     [
+      1790.8,
+      403.6
+     ],
+     [
+      403.6,
+      2159.1
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 190,
+      "d2": 1.33,
+      "inside": true
+     },
+     {
+      "plot_id": 177,
+      "d2": 1391.76,
+      "inside": false
+     },
+     {
+      "plot_id": 185,
+      "d2": 5342.49,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 69.0,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Confirmed: 6 of the last 6 scans had a plot (needs 4 of 6).",
+     "Last plot P190 associated at d\u00b2 = 1.3 (gate 9.21, 99%).",
+     "No ADS-B within 3.7 \u03c3 for 26 s while the feed is healthy (nearest ADS-B is 69.0 \u03c3 away), so DARK.",
+     "IMM: 65% straight at 24.3 m/s, heading 2\u00b0."
+    ]
    }
   },
   {
@@ -634,6 +770,73 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 95.0,
+    "level": "GOOD",
+    "hit_ratio": 1.0,
+    "hits": 10,
+    "window": 10,
+    "nis_mean": 0.88,
+    "nis_bounds": [
+     0.96,
+     3.42
+    ],
+    "nis_score": 0.8,
+    "sigma_m": 6.5,
+    "sigma_score": 1.0,
+    "age_s": 32.0,
+    "age_score": 1.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": 177,
+    "d2": 0.06,
+    "gate": 9.21,
+    "gate_center": [
+     -2541.0,
+     3188.6
+    ],
+    "gate_cov": [
+     [
+      1200.5,
+      178.5
+     ],
+     [
+      178.5,
+      1137.9
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 177,
+      "d2": 0.06,
+      "inside": true
+     },
+     {
+      "plot_id": 190,
+      "d2": 1952.59,
+      "inside": false
+     },
+     {
+      "plot_id": 185,
+      "d2": 15299.98,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 0.3,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Confirmed: 6 of the last 6 scans had a plot (needs 4 of 6).",
+     "Last plot P177 associated at d\u00b2 = 0.1 (gate 9.21, 99%).",
+     "Matched to ADS-B AP-GLX, 0.3 \u03c3 from the radar track.",
+     "IMM: 85% straight at 54.4 m/s, heading 270\u00b0."
+    ]
    }
   },
   {
@@ -779,6 +982,73 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 88.0,
+    "level": "GOOD",
+    "hit_ratio": 0.7,
+    "hits": 7,
+    "window": 10,
+    "nis_mean": 1.66,
+    "nis_bounds": [
+     0.96,
+     3.42
+    ],
+    "nis_score": 1.0,
+    "sigma_m": 23.6,
+    "sigma_score": 1.0,
+    "age_s": 28.0,
+    "age_score": 1.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": 181,
+    "d2": 4.22,
+    "gate": 9.21,
+    "gate_center": [
+     2589.3,
+     4593.4
+    ],
+    "gate_cov": [
+     [
+      2957.4,
+      -827.6
+     ],
+     [
+      -827.6,
+      2194.5
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 181,
+      "d2": 4.22,
+      "inside": true
+     },
+     {
+      "plot_id": 177,
+      "d2": 13221.36,
+      "inside": false
+     },
+     {
+      "plot_id": 190,
+      "d2": 21904.97,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 218.78,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Confirmed: 6 of the last 6 scans had a plot (needs 4 of 6).",
+     "Last plot P181 associated at d\u00b2 = 4.2 (gate 9.21, 99%).",
+     "Slow mover (1.4 m/s): waiting for the clutter classifier before calling it DARK.",
+     "IMM: 51% straight at 1.4 m/s, heading 90\u00b0."
+    ]
    }
   },
   {
@@ -916,6 +1186,73 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 92.0,
+    "level": "GOOD",
+    "hit_ratio": 0.8,
+    "hits": 8,
+    "window": 10,
+    "nis_mean": 1.93,
+    "nis_bounds": [
+     0.96,
+     3.42
+    ],
+    "nis_score": 1.0,
+    "sigma_m": 7.0,
+    "sigma_score": 1.0,
+    "age_s": 24.0,
+    "age_score": 1.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": 185,
+    "d2": 0.62,
+    "gate": 9.21,
+    "gate_center": [
+     -3802.3,
+     -836.9
+    ],
+    "gate_cov": [
+     [
+      1039.8,
+      -51.4
+     ],
+     [
+      -51.4,
+      1242.8
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 185,
+      "d2": 0.62,
+      "inside": true
+     },
+     {
+      "plot_id": 190,
+      "d2": 7038.15,
+      "inside": false
+     },
+     {
+      "plot_id": 177,
+      "d2": 14438.4,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 1.21,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Confirmed: 6 of the last 6 scans had a plot (needs 4 of 6).",
+     "Last plot P185 associated at d\u00b2 = 0.6 (gate 9.21, 99%).",
+     "Matched to ADS-B AP-BKL, 1.2 \u03c3 from the radar track.",
+     "IMM: 75% straight at 52.8 m/s, heading 359\u00b0."
+    ]
    }
   },
   {
@@ -964,6 +1301,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 27.8,
+    "level": "POOR",
+    "hit_ratio": 0.33,
+    "hits": 1,
+    "window": 3,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 212.5,
+    "sigma_score": 0.0,
+    "age_s": 4.0,
+    "age_score": 0.2,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     -1103.4,
+     -10996.8
+    ],
+    "gate_cov": [
+     [
+      58996.1,
+      -3836.9
+     ],
+     [
+      -3836.9,
+      42951.8
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 189,
+      "d2": 129.84,
+      "inside": false
+     },
+     {
+      "plot_id": 187,
+      "d2": 557.29,
+      "inside": false
+     },
+     {
+      "plot_id": 186,
+      "d2": 717.45,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 51.2,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 3 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P189 at d\u00b2 = 129.8 > 9.21.",
+     "IMM: 47% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1012,6 +1412,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 27.8,
+    "level": "POOR",
+    "hit_ratio": 0.33,
+    "hits": 1,
+    "window": 3,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 214.8,
+    "sigma_score": 0.0,
+    "age_s": 4.0,
+    "age_score": 0.2,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     -10880.6,
+     -5416.0
+    ],
+    "gate_cov": [
+     [
+      55351.8,
+      -9882.2
+     ],
+     [
+      -9882.2,
+      53033.0
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 187,
+      "d2": 1173.39,
+      "inside": false
+     },
+     {
+      "plot_id": 189,
+      "d2": 1418.38,
+      "inside": false
+     },
+     {
+      "plot_id": 179,
+      "d2": 3639.14,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 41.46,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 3 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P187 at d\u00b2 = 1173.4 > 9.21.",
+     "IMM: 47% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1060,6 +1523,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 27.8,
+    "level": "POOR",
+    "hit_ratio": 0.33,
+    "hits": 1,
+    "window": 3,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 220.7,
+    "sigma_score": 0.0,
+    "age_s": 4.0,
+    "age_score": 0.2,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     -11960.0,
+     8531.3
+    ],
+    "gate_cov": [
+     [
+      60478.2,
+      9391.8
+     ],
+     [
+      9391.8,
+      52456.9
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 176,
+      "d2": 1867.73,
+      "inside": false
+     },
+     {
+      "plot_id": 178,
+      "d2": 2372.13,
+      "inside": false
+     },
+     {
+      "plot_id": 187,
+      "d2": 8806.02,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 53.39,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 3 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P176 at d\u00b2 = 1867.7 > 9.21.",
+     "IMM: 47% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1108,6 +1634,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 27.8,
+    "level": "POOR",
+    "hit_ratio": 0.33,
+    "hits": 1,
+    "window": 3,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 218.6,
+    "sigma_score": 0.0,
+    "age_s": 4.0,
+    "age_score": 0.2,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     273.3,
+     -13850.5
+    ],
+    "gate_cov": [
+     [
+      69789.5,
+      5107.6
+     ],
+     [
+      5107.6,
+      43496.6
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 183,
+      "d2": 297.07,
+      "inside": false
+     },
+     {
+      "plot_id": 189,
+      "d2": 398.61,
+      "inside": false
+     },
+     {
+      "plot_id": 187,
+      "d2": 665.18,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 66.51,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 3 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P183 at d\u00b2 = 297.1 > 9.21.",
+     "IMM: 47% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1152,6 +1741,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 44.1,
+    "level": "FAIR",
+    "hit_ratio": 0.5,
+    "hits": 1,
+    "window": 2,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 126.0,
+    "sigma_score": 0.42,
+    "age_s": 2.0,
+    "age_score": 0.1,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     -4605.5,
+     10995.1
+    ],
+    "gate_cov": [
+     [
+      30483.3,
+      3954.3
+     ],
+     [
+      3954.3,
+      13302.8
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 178,
+      "d2": 579.3,
+      "inside": false
+     },
+     {
+      "plot_id": 176,
+      "d2": 596.94,
+      "inside": false
+     },
+     {
+      "plot_id": 182,
+      "d2": 19686.58,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 76.68,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 2 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P178 at d\u00b2 = 579.3 > 9.21.",
+     "IMM: 48% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1196,6 +1848,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 42.4,
+    "level": "FAIR",
+    "hit_ratio": 0.5,
+    "hits": 1,
+    "window": 2,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 137.9,
+    "sigma_score": 0.35,
+    "age_s": 2.0,
+    "age_score": 0.1,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     10397.2,
+     10804.0
+    ],
+    "gate_cov": [
+     [
+      30464.4,
+      -7686.1
+     ],
+     [
+      -7686.1,
+      19621.5
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 178,
+      "d2": 4014.49,
+      "inside": false
+     },
+     {
+      "plot_id": 176,
+      "d2": 4661.48,
+      "inside": false
+     },
+     {
+      "plot_id": 182,
+      "d2": 5054.21,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 140.02,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 2 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P178 at d\u00b2 = 4014.5 > 9.21.",
+     "IMM: 48% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1240,6 +1955,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 44.9,
+    "level": "FAIR",
+    "hit_ratio": 0.5,
+    "hits": 1,
+    "window": 2,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 120.3,
+    "sigma_score": 0.46,
+    "age_s": 2.0,
+    "age_score": 0.1,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     -7522.7,
+     7006.5
+    ],
+    "gate_cov": [
+     [
+      25362.9,
+      3983.7
+     ],
+     [
+      3983.7,
+      15649.5
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 178,
+      "d2": 3003.09,
+      "inside": false
+     },
+     {
+      "plot_id": 176,
+      "d2": 3157.84,
+      "inside": false
+     },
+     {
+      "plot_id": 179,
+      "d2": 20328.53,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 59.77,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 2 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P178 at d\u00b2 = 3003.1 > 9.21.",
+     "IMM: 48% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1284,6 +2062,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 43.4,
+    "level": "FAIR",
+    "hit_ratio": 0.5,
+    "hits": 1,
+    "window": 2,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 130.8,
+    "sigma_score": 0.4,
+    "age_s": 2.0,
+    "age_score": 0.1,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     12355.1,
+     4730.6
+    ],
+    "gate_cov": [
+     [
+      13395.6,
+      -4260.5
+     ],
+     [
+      -4260.5,
+      29421.9
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 182,
+      "d2": 1402.15,
+      "inside": false
+     },
+     {
+      "plot_id": 184,
+      "d2": 2403.11,
+      "inside": false
+     },
+     {
+      "plot_id": 188,
+      "d2": 2750.59,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 140.19,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 2 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P182 at d\u00b2 = 1402.2 > 9.21.",
+     "IMM: 48% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1328,6 +2169,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 46.3,
+    "level": "FAIR",
+    "hit_ratio": 0.5,
+    "hits": 1,
+    "window": 2,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 110.3,
+    "sigma_score": 0.51,
+    "age_s": 2.0,
+    "age_score": 0.1,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     -6682.0,
+     716.2
+    ],
+    "gate_cov": [
+     [
+      13366.4,
+      809.0
+     ],
+     [
+      809.0,
+      14505.3
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 179,
+      "d2": 8748.74,
+      "inside": false
+     },
+     {
+      "plot_id": 189,
+      "d2": 9362.06,
+      "inside": false
+     },
+     {
+      "plot_id": 178,
+      "d2": 10474.37,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 30.84,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 2 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P179 at d\u00b2 = 8748.7 > 9.21.",
+     "IMM: 48% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1372,6 +2276,69 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 43.3,
+    "level": "FAIR",
+    "hit_ratio": 0.5,
+    "hits": 1,
+    "window": 2,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 131.3,
+    "sigma_score": 0.39,
+    "age_s": 2.0,
+    "age_score": 0.1,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": [
+     12658.5,
+     4201.7
+    ],
+    "gate_cov": [
+     [
+      13061.6,
+      -3891.4
+     ],
+     [
+      -3891.4,
+      29974.1
+     ]
+    ],
+    "candidates": [
+     {
+      "plot_id": 182,
+      "d2": 1330.55,
+      "inside": false
+     },
+     {
+      "plot_id": 184,
+      "d2": 2098.27,
+      "inside": false
+     },
+     {
+      "plot_id": 188,
+      "d2": 2622.11,
+      "inside": false
+     }
+    ],
+    "adsb_sigma": 142.74,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 2 scans had a plot; confirmation needs 4 of 6.",
+     "No plot inside the gate this scan: closest was P182 at d\u00b2 = 1330.6 > 9.21.",
+     "IMM: 48% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1412,6 +2379,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 68.5,
+    "level": "FAIR",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 88.0,
+    "sigma_score": 0.64,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 326.73,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1452,6 +2453,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 70.0,
+    "level": "FAIR",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 77.6,
+    "sigma_score": 0.7,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 279.8,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1492,6 +2527,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 75.1,
+    "level": "GOOD",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 42.0,
+    "sigma_score": 0.9,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 213.14,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1532,6 +2601,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 71.7,
+    "level": "GOOD",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 65.5,
+    "sigma_score": 0.77,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 397.9,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1572,6 +2675,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 67.6,
+    "level": "FAIR",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 94.0,
+    "sigma_score": 0.61,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 483.1,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1612,6 +2749,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 69.1,
+    "level": "FAIR",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 83.7,
+    "sigma_score": 0.66,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 520.35,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1652,6 +2823,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 72.8,
+    "level": "GOOD",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 57.8,
+    "sigma_score": 0.81,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 310.52,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1692,6 +2897,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 68.2,
+    "level": "FAIR",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 89.8,
+    "sigma_score": 0.63,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 369.65,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1732,6 +2971,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 72.5,
+    "level": "GOOD",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 59.9,
+    "sigma_score": 0.8,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 385.29,
+    "adsb_near": "AP-GLX",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   },
   {
@@ -1772,6 +3045,40 @@
    "flags": {
     "adsb_mismatch": false,
     "restricted_zone": false
+   },
+   "quality": {
+    "score": 70.2,
+    "level": "GOOD",
+    "hit_ratio": 1.0,
+    "hits": 1,
+    "window": 1,
+    "nis_mean": null,
+    "nis_bounds": null,
+    "nis_score": 0.5,
+    "sigma_m": 76.3,
+    "sigma_score": 0.71,
+    "age_s": 0.0,
+    "age_score": 0.0,
+    "weights": {
+     "hit": 0.4,
+     "nis": 0.25,
+     "sigma": 0.25,
+     "age": 0.1
+    }
+   },
+   "explain": {
+    "last_plot_id": null,
+    "d2": null,
+    "gate": 9.21,
+    "gate_center": null,
+    "gate_cov": null,
+    "candidates": [],
+    "adsb_sigma": 312.7,
+    "adsb_near": "AP-BKL",
+    "reasons": [
+     "Tentative: 1 of the last 1 scans had a plot; confirmation needs 4 of 6.",
+     "IMM: 50% straight at 0.0 m/s, heading 0\u00b0."
+    ]
    }
   }
  ],
@@ -1834,7 +3141,20 @@
    "prob": 0.98,
    "x": -3998.7278894939113,
    "y": 3076.1378452923964,
-   "message": "T8 DARK and T9 AP-GLX: closest approach 234 m in 28 s (P=98%)"
+   "message": "T8 DARK and T9 AP-GLX: closest approach 234 m in 28 s (P=98%)",
+   "explain": {
+    "cpa_m": 233.9,
+    "tcpa_s": 27.7,
+    "prob": 0.98,
+    "separation_m": 500.0,
+    "samples": 300,
+    "rule": {
+     "tcpa_below_s": 30.0,
+     "prob_above": 0.5
+    },
+    "reason": "Predicted to pass 234 m apart (minimum 500 m) in 28 s; 98% of 300 sampled futures come closer than 500 m, so WARNING (needs < 30 s and > 50%)."
+   },
+   "state": "NEW"
   },
   {
    "id": "C-8-30",
@@ -1847,7 +3167,20 @@
    "prob": 0.537,
    "x": -3893.8230995468703,
    "y": 4978.04413268349,
-   "message": "T8 DARK and T30 AP-BKL: closest approach 9 m in 110 s (P=54%)"
+   "message": "T8 DARK and T30 AP-BKL: closest approach 9 m in 110 s (P=54%)",
+   "explain": {
+    "cpa_m": 8.9,
+    "tcpa_s": 110.5,
+    "prob": 0.537,
+    "separation_m": 500.0,
+    "samples": 300,
+    "rule": {
+     "tcpa_below_s": 120.0,
+     "prob_above": 0.2
+    },
+    "reason": "Predicted to pass 9 m apart (minimum 500 m) in 110 s; 54% of 300 sampled futures come closer than 500 m, so ADVISORY (needs < 120 s and > 20%)."
+   },
+   "state": "NEW"
   }
  ],
  "zones": [
@@ -1872,6 +3205,72 @@
      650.0
     ]
    ]
+  },
+  {
+   "id": "APP09",
+   "type": "corridor",
+   "polygon": [
+    [
+     -900.0,
+     300.0
+    ],
+    [
+     -900.0,
+     -300.0
+    ],
+    [
+     -3900.0,
+     -300.0
+    ],
+    [
+     -3900.0,
+     300.0
+    ]
+   ]
+  },
+  {
+   "id": "APP27",
+   "type": "corridor",
+   "polygon": [
+    [
+     900.0,
+     -300.0
+    ],
+    [
+     900.0,
+     300.0
+    ],
+    [
+     3900.0,
+     300.0
+    ],
+    [
+     3900.0,
+     -300.0
+    ]
+   ]
+  },
+  {
+   "id": "CIRCUIT",
+   "type": "corridor",
+   "polygon": [
+    [
+     -3800.0,
+     -2600.0
+    ],
+    [
+     -3800.0,
+     2600.0
+    ],
+    [
+     3800.0,
+     2600.0
+    ],
+    [
+     3800.0,
+     -2600.0
+    ]
+   ]
   }
  ],
  "metrics": {
@@ -1886,7 +3285,7 @@
   "dark_total": 2,
   "dark_delay_s": 16.0,
   "dark_rmse_m": 46.9,
-  "tracker_ms": 8.28,
+  "tracker_ms": 34.52,
   "confirmed_tracks": 5,
   "scans": 17,
   "window": {
@@ -1901,7 +3300,7 @@
    "dark_total": 2,
    "dark_delay_s": 16.0,
    "dark_rmse_m": 46.9,
-   "tracker_ms": 8.28,
+   "tracker_ms": 34.52,
    "confirmed_tracks": 5,
    "scans": 17
   }

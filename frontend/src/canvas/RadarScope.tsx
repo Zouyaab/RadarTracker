@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useStore } from "../store";
 import type { Plot, Track } from "../types";
-import { drawAdsb, drawAlerts, drawBackground, drawPlots, drawSweep, drawTracks, drawTruth, drawZones, makeHatch, type Hit } from "./draw";
+import { closestApproach, rangeBearing } from "../ops";
+import { drawAdsb, drawAlerts, drawBackground, drawGate, drawRuler, drawWhatIf, drawPlots, drawSweep, drawTracks, drawTruth, drawZones, makeHatch, type Hit } from "./draw";
 import { azimuthDeg, makeView, toWorld, zoomAbout, type View } from "./transform";
 
 const PLOT_SCANS = 3;
@@ -107,6 +108,19 @@ export function RadarScope() {
           highlight,
         });
         drawAlerts(ctx, view, f.alerts, byId, now);
+        // Upgrade 4 operator tools.
+        if (s.tool === "whatif" && s.toolTracks.length === 2) {
+          const ta = byId.get(s.toolTracks[0]);
+          const tb = byId.get(s.toolTracks[1]);
+          if (ta && tb) drawWhatIf(ctx, view, ta, tb, closestApproach(ta, tb));
+        }
+        if (s.tool === "ruler") {
+          const rb = s.toolPoints.length === 2 ? rangeBearing(s.toolPoints[0], s.toolPoints[1]) : null;
+          drawRuler(ctx, view, s.toolPoints, rb ? `${(rb.range / 1000).toFixed(2)} km · ${rb.bearing.toFixed(0).padStart(3, "0")}°` : null);
+        }
+        const sel = s.selectedId !== null ? byId.get(s.selectedId) : undefined;
+        const gateDrawn = sel ? drawGate(ctx, view, sel, f.plots) : false;
+        canvas.dataset.gate = gateDrawn && sel ? String(sel.id) : "";
       }
       raf = requestAnimationFrame(frameLoop);
     };
@@ -145,6 +159,13 @@ export function RadarScope() {
       focusAnim = null;
     };
     const onUp = (e: MouseEvent) => {
+      const st = useStore.getState();
+      if (drag && !drag.moved && st.tool === "ruler") {
+        const [x, y] = local(e);
+        st.addToolPoint(toWorld(view, x, y));
+        drag = null;
+        return;
+      }
       if (drag && !drag.moved) {
         const [x, y] = local(e);
         let best: Hit | null = null;
@@ -156,7 +177,8 @@ export function RadarScope() {
             best = hit;
           }
         }
-        useStore.getState().select(best ? best.id : null);
+        if (st.tool === "whatif" && best) st.addToolTrack(best.id);
+        else useStore.getState().select(best ? best.id : null);
       }
       drag = null;
     };

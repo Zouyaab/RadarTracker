@@ -33,7 +33,21 @@ export interface ReplayMeta {
   name: string;
 }
 
+export type ExplainTarget = { kind: "track"; id: number } | { kind: "alert"; id: string };
+
+export type Tool = "none" | "whatif" | "ruler";
+
 interface State {
+  tool: Tool; // upgrade 4 operator tools
+  toolTracks: number[];
+  toolPoints: [number, number][];
+  sound: "off" | "on" | "muted";
+  setTool: (t: Tool) => void;
+  addToolTrack: (id: number) => void;
+  addToolPoint: (p: [number, number]) => void;
+  setSound: (s: "off" | "on" | "muted") => void;
+  explainTarget: ExplainTarget | null; // upgrade 3: the Why? drawer
+  setExplain: (t: ExplainTarget | null) => void;
   features: Record<string, boolean>;
   localReplay: boolean; // a recording is playing in the browser; live WebSocket frames are ignored
   replayMeta: ReplayMeta | null;
@@ -82,6 +96,17 @@ function point(f: Frame): MetricPoint {
 }
 
 export const useStore = create<State>((set) => ({
+  tool: "none",
+  toolTracks: [],
+  toolPoints: [],
+  sound: "off",
+  setTool: (tool) => set({ tool, toolTracks: [], toolPoints: [] }),
+  addToolTrack: (id) => set((s) => ({ toolTracks: s.toolTracks.length >= 2 ? [id] : s.toolTracks.includes(id) ? s.toolTracks : [...s.toolTracks, id] })),
+  addToolPoint: (p) => set((s) => ({ toolPoints: s.toolPoints.length >= 2 ? [p] : [...s.toolPoints, p] })),
+  setSound: (sound) => set({ sound }),
+  explainTarget: null,
+  setExplain: (explainTarget) =>
+    set(explainTarget?.kind === "track" ? { explainTarget, selectedId: explainTarget.id } : { explainTarget }),
   features: {},
   localReplay: false,
   replayMeta: null,

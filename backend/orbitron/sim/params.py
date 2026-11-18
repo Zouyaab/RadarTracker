@@ -36,8 +36,8 @@ class SimParams:
     def validate(self) -> None:
         if not (0.05 <= self.pd <= 1.0):
             raise ValueError("pd must be in [0.05, 1]")
-        if not (0.0 <= self.clutter_rate <= 200.0):
-            raise ValueError("clutter_rate must be in [0, 200]")
+        if not (0.0 <= self.clutter_rate <= 400.0):  # scale_500 uses 300
+            raise ValueError("clutter_rate must be in [0, 400]")
         if not (0.0 < self.range_sigma <= 1000.0):
             raise ValueError("range_sigma must be in (0, 1000]")
         if not (0.0 < self.az_sigma_deg <= 10.0):

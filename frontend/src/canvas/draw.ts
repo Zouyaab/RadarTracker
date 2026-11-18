@@ -90,6 +90,10 @@ export function drawBackground(ctx: CanvasRenderingContext2D, v: View, w: number
 
 export function drawZones(ctx: CanvasRenderingContext2D, v: View, zones: Zone[], hatch: CanvasPattern | null) {
   for (const z of zones) {
+    if (z.type === "corridor") {
+      drawCorridor(ctx, v, z);
+      continue;
+    }
     ctx.beginPath();
     z.polygon.forEach(([x, y], i) => {
       const [sx, sy] = toScreen(v, x, y);
@@ -111,6 +115,102 @@ export function drawZones(ctx: CanvasRenderingContext2D, v: View, zones: Zone[],
     ctx.textBaseline = "top";
     ctx.fillText(`${z.id} RESTRICTED`, lx + 3, ly + 3);
   }
+}
+
+/** Upgrade 4: approach corridors and circuit area (cyan, dashed, no hatch). */
+function drawCorridor(ctx: CanvasRenderingContext2D, v: View, z: Zone) {
+  ctx.save();
+  ctx.beginPath();
+  z.polygon.forEach(([x, y], i) => {
+    const [sx, sy] = toScreen(v, x, y);
+    if (i === 0) ctx.moveTo(sx, sy);
+    else ctx.lineTo(sx, sy);
+  });
+  ctx.closePath();
+  const circuit = z.id === "CIRCUIT";
+  ctx.fillStyle = circuit ? "rgba(47,212,255,0.025)" : "rgba(47,212,255,0.07)";
+  ctx.fill();
+  ctx.strokeStyle = circuit ? "rgba(47,212,255,0.25)" : "rgba(47,212,255,0.55)";
+  ctx.setLineDash(circuit ? [2, 6] : [8, 4]);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const xs = z.polygon.map((p) => p[0]);
+  const ys = z.polygon.map((p) => p[1]);
+  const [lx, ly] = toScreen(v, xs.reduce((a, b) => a + b) / xs.length, ys.reduce((a, b) => a + b) / ys.length);
+  ctx.font = "9px 'JetBrains Mono', monospace";
+  ctx.fillStyle = "rgba(47,212,255,0.75)";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (!circuit) ctx.fillText(z.id, lx, ly);
+  ctx.restore();
+}
+
+/** Upgrade 4: what-if closest-approach geometry between two chosen tracks. */
+export function drawWhatIf(ctx: CanvasRenderingContext2D, v: View, a: Track, b: Track, r: { tcpa: number; cpa: number; pa: [number, number]; pb: [number, number] }) {
+  ctx.save();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.3;
+  ctx.setLineDash([4, 4]);
+  for (const [t, p] of [[a, r.pa], [b, r.pb]] as const) {
+    const [x0, y0] = toScreen(v, t.x, t.y);
+    const [x1, y1] = toScreen(v, p[0], p[1]);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const [ax, ay] = toScreen(v, r.pa[0], r.pa[1]);
+  const [bx, by] = toScreen(v, r.pb[0], r.pb[1]);
+  ctx.strokeStyle = "#ffb020";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.stroke();
+  const text = `WHAT-IF T${a.id}/T${b.id}: ${Math.round(r.cpa)} m in ${Math.round(r.tcpa)} s`;
+  ctx.font = "700 11px 'JetBrains Mono', monospace";
+  const w = ctx.measureText(text).width + 10;
+  ctx.fillStyle = "rgba(4,10,20,0.85)";
+  ctx.fillRect((ax + bx) / 2 + 8, (ay + by) / 2 - 9, w, 18);
+  ctx.fillStyle = "#ffb020";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, (ax + bx) / 2 + 13, (ay + by) / 2);
+  ctx.restore();
+}
+
+/** Upgrade 4: ruler between two world points. */
+export function drawRuler(ctx: CanvasRenderingContext2D, v: View, pts: [number, number][], label: string | null) {
+  if (!pts.length) return;
+  ctx.save();
+  ctx.strokeStyle = "#ffffff";
+  ctx.fillStyle = "#ffffff";
+  ctx.lineWidth = 1.5;
+  const s = pts.map((p) => toScreen(v, p[0], p[1]));
+  for (const [x, y] of s) {
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (s.length === 2 && label) {
+    ctx.beginPath();
+    ctx.moveTo(s[0][0], s[0][1]);
+    ctx.lineTo(s[1][0], s[1][1]);
+    ctx.stroke();
+    ctx.font = "700 11px 'JetBrains Mono', monospace";
+    const w = ctx.measureText(label).width + 10;
+    const mx = (s[0][0] + s[1][0]) / 2;
+    const my = (s[0][1] + s[1][1]) / 2;
+    ctx.fillStyle = "rgba(4,10,20,0.85)";
+    ctx.fillRect(mx + 6, my - 9, w, 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, mx + 11, my);
+  }
+  ctx.restore();
 }
 
 export function makeHatch(ctx: CanvasRenderingContext2D, dpr: number): CanvasPattern | null {
@@ -306,6 +406,18 @@ export function drawTracks(
       ctx.stroke();
     }
 
+    // Upgrade 3: thin quality ring (arc length = score, colour = level).
+    if (!tentative && t.quality) {
+      const q = t.quality;
+      ctx.globalAlpha = baseAlpha * 0.9;
+      ctx.strokeStyle = q.level === "GOOD" ? "#3df58f" : q.level === "FAIR" ? "#ffb020" : "#ff3b5c";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 8, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * q.score) / 100);
+      ctx.stroke();
+      ctx.globalAlpha = baseAlpha;
+    }
+
     const selected = opts.selectedId === t.id || opts.highlight.has(t.id);
     if (selected) {
       ctx.globalAlpha = 1;
@@ -348,6 +460,45 @@ export function drawTracks(
     if (!tentative) hits.push({ id: t.id, sx, sy });
   }
   return hits;
+}
+
+/** Upgrade 3: the 99% gate ellipse of a track and its candidate plots (green inside, red outside). */
+export function drawGate(ctx: CanvasRenderingContext2D, v: View, t: Track, plots: Plot[]): boolean {
+  const ex = t.explain;
+  if (!ex || !ex.gate_center || !ex.gate_cov) return false;
+  const [cx, cy] = toScreen(v, ex.gate_center[0], ex.gate_center[1]);
+  const e = covEllipse(ex.gate_cov, Math.sqrt(ex.gate));
+  ctx.save();
+  ctx.strokeStyle = "rgba(122,167,255,0.95)";
+  ctx.fillStyle = "rgba(122,167,255,0.08)";
+  ctx.setLineDash([5, 3]);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(e.a * v.scale, 2), Math.max(e.b * v.scale, 2), -e.angle, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Mahalanobis test of each plot against the same gate covariance.
+  const [[a, b], [, d]] = ex.gate_cov;
+  const det = a * d - b * b;
+  const reach = 3 * Math.max(e.a, 50);
+  for (const p of plots) {
+    const dx = p.x - ex.gate_center[0];
+    const dy = p.y - ex.gate_center[1];
+    if (Math.hypot(dx, dy) > reach || det <= 0) continue;
+    const d2 = (d * dx * dx - 2 * b * dx * dy + a * dy * dy) / det;
+    const [sx, sy] = toScreen(v, p.x, p.y);
+    ctx.fillStyle = d2 <= ex.gate ? "#3df58f" : "#ff3b5c";
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.font = "600 10px 'JetBrains Mono', monospace";
+  ctx.fillStyle = "rgba(122,167,255,0.95)";
+  ctx.textAlign = "left";
+  ctx.fillText(`99% gate · d² ≤ ${ex.gate}`, cx + e.a * v.scale + 4, cy - 4);
+  ctx.restore();
+  return true;
 }
 
 export function drawAlerts(ctx: CanvasRenderingContext2D, v: View, alerts: Alert[], tracks: Map<number, Track>, now: number) {

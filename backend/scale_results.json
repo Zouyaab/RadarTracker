@@ -1,0 +1,118 @@
+{
+ "generated": "2026-11-18T13:41:15",
+ "scan_period_s": 2.0,
+ "budget_ms": 2000.0,
+ "rows": [
+  {
+   "targets": 10,
+   "pregate": true,
+   "scans": 12,
+   "tracker_ms_mean": 19.5,
+   "tracker_ms_p95": 26.7,
+   "scan_memory_mb": 0.4,
+   "rmse_track_m": 34.9,
+   "id_swaps": 0,
+   "confirmed_tracks": 10
+  },
+  {
+   "targets": 10,
+   "pregate": false,
+   "scans": 12,
+   "tracker_ms_mean": 19.4,
+   "tracker_ms_p95": 25.8,
+   "scan_memory_mb": 0.4,
+   "rmse_track_m": 34.9,
+   "id_swaps": 0,
+   "confirmed_tracks": 10
+  },
+  {
+   "targets": 50,
+   "pregate": true,
+   "scans": 12,
+   "tracker_ms_mean": 147.4,
+   "tracker_ms_p95": 183.0,
+   "scan_memory_mb": 2.2,
+   "rmse_track_m": 51.0,
+   "id_swaps": 0,
+   "confirmed_tracks": 49
+  },
+  {
+   "targets": 50,
+   "pregate": false,
+   "scans": 12,
+   "tracker_ms_mean": 145.3,
+   "tracker_ms_p95": 178.5,
+   "scan_memory_mb": 2.1,
+   "rmse_track_m": 51.0,
+   "id_swaps": 0,
+   "confirmed_tracks": 49
+  },
+  {
+   "targets": 100,
+   "pregate": true,
+   "scans": 12,
+   "tracker_ms_mean": 356.3,
+   "tracker_ms_p95": 541.6,
+   "scan_memory_mb": 3.9,
+   "rmse_track_m": 50.5,
+   "id_swaps": 0,
+   "confirmed_tracks": 99
+  },
+  {
+   "targets": 100,
+   "pregate": false,
+   "scans": 12,
+   "tracker_ms_mean": 309.2,
+   "tracker_ms_p95": 354.5,
+   "scan_memory_mb": 3.9,
+   "rmse_track_m": 50.5,
+   "id_swaps": 0,
+   "confirmed_tracks": 99
+  },
+  {
+   "targets": 200,
+   "pregate": true,
+   "scans": 12,
+   "tracker_ms_mean": 936.8,
+   "tracker_ms_p95": 1135.6,
+   "scan_memory_mb": 7.6,
+   "rmse_track_m": 55.1,
+   "id_swaps": 7,
+   "confirmed_tracks": 195
+  },
+  {
+   "targets": 200,
+   "pregate": false,
+   "scans": 12,
+   "tracker_ms_mean": 898.1,
+   "tracker_ms_p95": 1024.3,
+   "scan_memory_mb": 7.6,
+   "rmse_track_m": 55.1,
+   "id_swaps": 7,
+   "confirmed_tracks": 195
+  },
+  {
+   "targets": 500,
+   "pregate": true,
+   "scans": 12,
+   "tracker_ms_mean": 4573.8,
+   "tracker_ms_p95": 6004.4,
+   "scan_memory_mb": 33.2,
+   "rmse_track_m": 71.5,
+   "id_swaps": 95,
+   "confirmed_tracks": 506
+  },
+  {
+   "targets": 500,
+   "pregate": false,
+   "scans": 12,
+   "tracker_ms_mean": 10643.3,
+   "tracker_ms_p95": 13855.9,
+   "scan_memory_mb": 33.2,
+   "rmse_track_m": 71.5,
+   "id_swaps": 95,
+   "confirmed_tracks": 506
+  }
+ ],
+ "runtime_s": 331.3
+}

@@ -1,4 +1,6 @@
-import { BarChart3, Pause, Play, RotateCcw, SlidersHorizontal, StepForward, Radar } from "lucide-react";
+import { useState } from "react";
+import { ImportDialog } from "./ImportDialog";
+import { BarChart3, FileUp, Pause, Play, RotateCcw, SlidersHorizontal, StepForward, Radar } from "lucide-react";
 import { api } from "../api";
 import { replay } from "../replay/controller";
 import { useStore } from "../store";
@@ -17,6 +19,9 @@ export function TopBar() {
   const running = frame?.running ?? false;
   const speed = frame?.speed ?? 1;
   const replaying = frame?.mode === "replay";
+  const imported = frame?.data_source === "imported";
+  const importOn = useStore((s) => s.features.import_export === true);
+  const [importOpen, setImportOpen] = useState(false);
 
   const connStyle =
     conn === "live" ? "text-phosphor" : conn === "mock" ? "text-caution" : conn === "connecting" ? "text-slate-400" : "text-warning";
@@ -96,10 +101,17 @@ export function TopBar() {
         <span
           data-testid="sim-badge"
           className="rounded border border-caution/50 bg-caution/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-caution"
-          title="All data is simulated with known ground truth so every number can be checked"
+          title={imported ? "Recorded data imported from CSV: no ground truth, truth-based metrics show N/A" : "All data is simulated with known ground truth so every number can be checked"}
         >
-          SIMULATED DATA · SEED {frame?.seed ?? "--"}
+          {imported ? "IMPORTED DATA" : `SIMULATED DATA · SEED ${frame?.seed ?? "--"}`}
         </span>
+        {importOn && !replaying && (
+          <IconBtn label="Import CSV" onClick={() => setImportOpen(true)} testId="import-open">
+            <FileUp className="h-4 w-4" />
+            <span className="text-[12px]">Import</span>
+          </IconBtn>
+        )}
+        {importOpen && <ImportDialog onClose={() => setImportOpen(false)} />}
         {replaying && (
           <span className="rounded border border-advisory/60 bg-advisory/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-advisory">
             REPLAY
