@@ -1,0 +1,670 @@
+{
+ "generated": "2026-11-18T12:15:13",
+ "git_commit": null,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "scans_per_run": 60,
+ "scan_period_s": 2.0,
+ "scenarios": [
+  "normal",
+  "crossing",
+  "heavy_clutter",
+  "dark_glider_conflict",
+  "stress"
+ ],
+ "methods": [
+  {
+   "id": "raw",
+   "label": "Raw plots",
+   "description": "Radar plots as measured, no tracking"
+  },
+  {
+   "id": "nn_ab",
+   "label": "NN + alpha-beta",
+   "description": "Greedy nearest neighbour, alpha-beta filter, 3-of-5"
+  },
+  {
+   "id": "ours_cv",
+   "label": "Orbitron (CV)",
+   "description": "Kalman CV, chi-square gate, Hungarian, 3-of-5"
+  },
+  {
+   "id": "ours_full",
+   "label": "Orbitron (full)",
+   "description": "3-model IMM + ADS-B fusion + spoof-safe checks"
+  }
+ ],
+ "metrics": [
+  {
+   "id": "rmse_m",
+   "label": "Position RMSE",
+   "unit": "m",
+   "better": "lower"
+  },
+  {
+   "id": "id_swaps",
+   "label": "ID swaps per run",
+   "unit": "",
+   "better": "lower"
+  },
+  {
+   "id": "false_tracks_per_100",
+   "label": "False tracks per 100 scans",
+   "unit": "",
+   "better": "lower"
+  },
+  {
+   "id": "track_losses",
+   "label": "Track losses per run",
+   "unit": "",
+   "better": "lower"
+  },
+  {
+   "id": "dark_recall",
+   "label": "Dark targets found",
+   "unit": "%",
+   "better": "higher"
+  },
+  {
+   "id": "warning_lead_s",
+   "label": "Warning lead before closest approach",
+   "unit": "s",
+   "better": "higher"
+  }
+ ],
+ "results": {
+  "normal": {
+   "raw": {
+    "rmse_m": {
+     "mean": 76.87,
+     "ci": 1.681982489424473,
+     "n": 20
+    }
+   },
+   "nn_ab": {
+    "rmse_m": {
+     "mean": 59.18000000000001,
+     "ci": 2.199672951090183,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.08333333333333334,
+     "ci": 0.17441867120069243,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.3,
+     "ci": 0.26734881656179527,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    }
+   },
+   "ours_cv": {
+    "rmse_m": {
+     "mean": 61.31500000000001,
+     "ci": 2.2677815103338106,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.1,
+     "ci": 0.14405179483524624,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.75,
+     "ci": 0.33526230696918885,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    }
+   },
+   "ours_full": {
+    "rmse_m": {
+     "mean": 36.02499999999999,
+     "ci": 2.256243091411288,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.3,
+     "ci": 0.22004275127558814,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": 100.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "warning_lead_s": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    }
+   }
+  },
+  "crossing": {
+   "raw": {
+    "rmse_m": {
+     "mean": 59.68999999999998,
+     "ci": 1.3181504507701047,
+     "n": 20
+    }
+   },
+   "nn_ab": {
+    "rmse_m": {
+     "mean": 49.89999999999999,
+     "ci": 3.8283644693431707,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 1.2,
+     "ci": 0.8261202629827195,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.08333333333333334,
+     "ci": 0.17441867120069243,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.45,
+     "ci": 0.28305760229150484,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": 29.0,
+     "ci": 2.070875028344189,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   },
+   "ours_cv": {
+    "rmse_m": {
+     "mean": 43.905,
+     "ci": 2.2041689879721718,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.4,
+     "ci": 0.27998636201681515,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": 27.8,
+     "ci": 1.4846578031865574,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   },
+   "ours_full": {
+    "rmse_m": {
+     "mean": 29.695,
+     "ci": 2.1998236221015484,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.35,
+     "ci": 0.22902775687968746,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": 100.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "warning_lead_s": {
+     "mean": 27.3,
+     "ci": 0.8191131791435214,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   }
+  },
+  "heavy_clutter": {
+   "raw": {
+    "rmse_m": {
+     "mean": 77.875,
+     "ci": 1.1967647065724971,
+     "n": 20
+    }
+   },
+   "nn_ab": {
+    "rmse_m": {
+     "mean": 68.86500000000001,
+     "ci": 2.6891501108642184,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 3.750000000000001,
+     "ci": 0.9760558211423661,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 1.45,
+     "ci": 0.6700946526155906,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    }
+   },
+   "ours_cv": {
+    "rmse_m": {
+     "mean": 66.28999999999999,
+     "ci": 3.4550048803844327,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 3.1,
+     "ci": 0.8440664899385107,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    }
+   },
+   "ours_full": {
+    "rmse_m": {
+     "mean": 42.230000000000004,
+     "ci": 3.419257481137939,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 1.95,
+     "ci": 0.810269115428058,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": 100.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "warning_lead_s": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    }
+   }
+  },
+  "dark_glider_conflict": {
+   "raw": {
+    "rmse_m": {
+     "mean": 59.455,
+     "ci": 1.2916086436795005,
+     "n": 20
+    }
+   },
+   "nn_ab": {
+    "rmse_m": {
+     "mean": 46.88,
+     "ci": 2.717649938676579,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.75,
+     "ci": 0.6237625689403362,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.08333333333333334,
+     "ci": 0.17441867120069243,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.4,
+     "ci": 0.27998636201681515,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": 26.5,
+     "ci": 1.3875244887544087,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   },
+   "ours_cv": {
+    "rmse_m": {
+     "mean": 43.845000000000006,
+     "ci": 2.2380617456831953,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.4,
+     "ci": 0.27998636201681515,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": 27.6,
+     "ci": 1.1994708938824126,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   },
+   "ours_full": {
+    "rmse_m": {
+     "mean": 32.955,
+     "ci": 2.2884886919183867,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 0.35,
+     "ci": 0.22902775687968746,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": 100.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "warning_lead_s": {
+     "mean": 26.9,
+     "ci": 0.83029612916661,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   }
+  },
+  "stress": {
+   "raw": {
+    "rmse_m": {
+     "mean": 117.925,
+     "ci": 3.257392832566025,
+     "n": 20
+    }
+   },
+   "nn_ab": {
+    "rmse_m": {
+     "mean": 101.83,
+     "ci": 5.100805597396256,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 2.75,
+     "ci": 0.801687029344825,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 1.1666666666666667,
+     "ci": 0.512434188308483,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 2.9,
+     "ci": 0.605474672894075,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": 26.9,
+     "ci": 5.1131060063614555,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   },
+   "ours_cv": {
+    "rmse_m": {
+     "mean": 81.08500000000001,
+     "ci": 4.066676115169088,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.1,
+     "ci": 0.14405179483524624,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.16666666666666669,
+     "ci": 0.24008632472541036,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 3.05,
+     "ci": 0.6526639764350004,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": null,
+     "ci": null,
+     "n": 0
+    },
+    "warning_lead_s": {
+     "mean": 27.9,
+     "ci": 5.316489268913396,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   },
+   "ours_full": {
+    "rmse_m": {
+     "mean": 53.335,
+     "ci": 3.389157579529405,
+     "n": 20
+    },
+    "id_swaps": {
+     "mean": 0.05,
+     "ci": 0.10465120272041542,
+     "n": 20
+    },
+    "false_tracks_per_100": {
+     "mean": 0.25,
+     "ci": 0.28575988411640263,
+     "n": 20
+    },
+    "track_losses": {
+     "mean": 2.7,
+     "ci": 0.5701734300418386,
+     "n": 20
+    },
+    "dark_recall": {
+     "mean": 100.0,
+     "ci": 0.0,
+     "n": 20
+    },
+    "warning_lead_s": {
+     "mean": 25.0,
+     "ci": 3.3885358946564095,
+     "n": 20
+    },
+    "warned_runs": {
+     "mean": 20.0,
+     "ci": null,
+     "n": 20
+    }
+   }
+  }
+ },
+ "headline": "Over 5 scenarios x 20 seeds, Orbitron's position error is 38.8 m vs 65.3 m for nearest-neighbour + alpha-beta (41% lower) and 78.4 m raw; ID swaps 1 vs 94; false tracks 0.05 vs 1.03 per 100 scans.",
+ "runtime_s": 81.0,
+ "workers": 7
+}

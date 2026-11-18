@@ -1,0 +1,134 @@
+// Mirror of backend/orbitron/contracts.py. One Frame per radar scan.
+// Units: metres, seconds, m/s; x east, y north, radar at origin; angles in degrees clockwise from north.
+
+export type TrackStatus = "tentative" | "confirmed" | "coasting";
+export type TrackClass = "cooperative" | "dark" | "clutter_suspect" | "unknown";
+export type AlertLevel = "advisory" | "caution" | "warning";
+export type AlertKind = "conflict" | "zone" | "adsb_mismatch";
+export type TruthKind = "glider" | "light" | "drone" | "bird";
+
+export interface Plot {
+  id: number;
+  x: number;
+  y: number;
+  range: number;
+  az: number;
+  kind: "target" | "clutter" | null;
+}
+
+export interface Adsb {
+  icao: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+}
+
+export interface Track {
+  id: number;
+  status: TrackStatus;
+  klass: TrackClass;
+  icao: string | null;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  speed: number;
+  heading: number;
+  turn_rate_dps: number;
+  pos_cov: [[number, number], [number, number]];
+  mode_probs: { cv: number; ct: number; mnv: number };
+  age: number;
+  history: [number, number][];
+  predicted: [number, number][];
+  flags: { adsb_mismatch: boolean; restricted_zone: boolean };
+}
+
+export interface Truth {
+  id: number;
+  kind: TruthKind;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  cooperative: boolean;
+}
+
+export interface Alert {
+  id: string;
+  level: AlertLevel;
+  kind: AlertKind;
+  a: number | null;
+  b: number | null;
+  cpa_m: number | null;
+  tcpa_s: number | null;
+  prob: number | null;
+  x: number;
+  y: number;
+  message: string;
+}
+
+export interface Zone {
+  id: string;
+  type: string;
+  polygon: [number, number][];
+}
+
+export interface MetricValues {
+  rmse_raw_m: number | null;
+  rmse_track_m: number | null;
+  improvement_pct: number | null;
+  detection_rate: number | null;
+  false_tracks: number;
+  id_swaps: number;
+  track_losses: number;
+  dark_detected: number;
+  dark_total: number;
+  dark_delay_s: number | null;
+  tracker_ms: number;
+  confirmed_tracks: number;
+  scans: number;
+}
+
+export interface Metrics extends MetricValues {
+  window: MetricValues;
+}
+
+export interface Params {
+  range_sigma: number;
+  az_sigma_deg: number;
+  pd: number;
+  clutter_rate: number;
+  adsb_enabled: boolean;
+  adsb_spoof: boolean;
+  adsb_dropout: number;
+  scan_period: number;
+  max_range: number;
+}
+
+export interface Frame {
+  t: number;
+  scan: number;
+  scenario: string;
+  seed: number;
+  running: boolean;
+  speed: number;
+  params: Params;
+  plots: Plot[];
+  adsb: Adsb[];
+  tracks: Track[];
+  truth: Truth[];
+  alerts: Alert[];
+  zones: Zone[];
+  metrics: Metrics;
+}
+
+export interface ScenarioInfo {
+  name: string;
+  title: string;
+  description: string;
+}
+
+export type ParamsUpdate = Partial<
+  Pick<Params, "range_sigma" | "az_sigma_deg" | "pd" | "clutter_rate" | "adsb_enabled" | "adsb_spoof" | "adsb_dropout">
+>;

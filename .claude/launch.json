@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "orbitron",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["run.py", "--no-browser", "--no-build"],
+      "port": 8000
+    }
+  ]
+}

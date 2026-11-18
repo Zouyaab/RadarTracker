@@ -1,0 +1,164 @@
+"""The data contract shared by backend and frontend (mirrored in frontend/src/types.ts).
+
+One Frame is produced per radar scan and streamed over /ws/stream.
+Units: metres, seconds, m/s; x east, y north, radar at the origin; angles in degrees clockwise from north.
+"""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+TrackStatus = Literal["tentative", "confirmed", "coasting"]
+TrackClass = Literal["cooperative", "dark", "clutter_suspect", "unknown"]
+AlertLevel = Literal["advisory", "caution", "warning"]
+AlertKind = Literal["conflict", "zone", "adsb_mismatch"]
+TruthKind = Literal["glider", "light", "drone", "bird"]
+
+
+class Plot(BaseModel):
+    id: int
+    x: float
+    y: float
+    range: float
+    az: float
+    kind: Literal["target", "clutter"] | None = None  # only in debug mode
+
+
+class Adsb(BaseModel):
+    icao: str
+    x: float
+    y: float
+    vx: float
+    vy: float
+
+
+class TrackFlags(BaseModel):
+    adsb_mismatch: bool = False
+    restricted_zone: bool = False
+
+
+class ModeProbs(BaseModel):
+    cv: float
+    ct: float
+    mnv: float = 0.0
+
+
+class Track(BaseModel):
+    id: int
+    status: TrackStatus
+    klass: TrackClass
+    icao: str | None = None
+    x: float
+    y: float
+    vx: float
+    vy: float
+    speed: float
+    heading: float
+    turn_rate_dps: float = 0.0
+    pos_cov: list[list[float]]
+    mode_probs: ModeProbs
+    age: float
+    history: list[list[float]]
+    predicted: list[list[float]]
+    flags: TrackFlags
+
+
+class Truth(BaseModel):
+    id: int
+    kind: TruthKind
+    x: float
+    y: float
+    vx: float
+    vy: float
+    cooperative: bool
+
+
+class Alert(BaseModel):
+    id: str
+    level: AlertLevel
+    kind: AlertKind
+    a: int | None = None
+    b: int | None = None
+    cpa_m: float | None = None
+    tcpa_s: float | None = None
+    prob: float | None = None
+    x: float
+    y: float
+    message: str = ""
+
+
+class Zone(BaseModel):
+    id: str
+    type: str
+    polygon: list[list[float]]
+
+
+class MetricValues(BaseModel):
+    rmse_raw_m: float | None = None
+    rmse_track_m: float | None = None
+    improvement_pct: float | None = None
+    detection_rate: float | None = None
+    false_tracks: int = 0
+    id_swaps: int = 0
+    track_losses: int = 0
+    dark_detected: int = 0
+    dark_total: int = 0
+    dark_delay_s: float | None = None
+    tracker_ms: float = 0.0
+    confirmed_tracks: int = 0
+    scans: int = 0
+
+
+class Metrics(MetricValues):
+    window: MetricValues = Field(default_factory=MetricValues)
+
+
+class Params(BaseModel):
+    range_sigma: float
+    az_sigma_deg: float
+    pd: float
+    clutter_rate: float
+    adsb_enabled: bool
+    adsb_spoof: bool
+    adsb_dropout: float
+    scan_period: float
+    max_range: float
+
+
+class Frame(BaseModel):
+    t: float
+    scan: int
+    scenario: str
+    seed: int
+    running: bool = True
+    speed: float = 1.0
+    params: Params
+    plots: list[Plot]
+    adsb: list[Adsb]
+    tracks: list[Track]
+    truth: list[Truth]
+    alerts: list[Alert]
+    zones: list[Zone]
+    metrics: Metrics
+
+
+class ControlRequest(BaseModel):
+    action: Literal["play", "pause", "reset", "step"] | None = None
+    speed: float | None = Field(default=None, ge=0.25, le=16.0)
+
+
+class ParamsUpdate(BaseModel):
+    range_sigma: float | None = Field(default=None, gt=0, le=1000)
+    az_sigma_deg: float | None = Field(default=None, gt=0, le=10)
+    pd: float | None = Field(default=None, ge=0.05, le=1.0)
+    clutter_rate: float | None = Field(default=None, ge=0, le=200)
+    adsb_enabled: bool | None = None
+    adsb_spoof: bool | None = None
+    adsb_dropout: float | None = Field(default=None, ge=0, le=1)
+
+
+class ScenarioRequest(BaseModel):
+    name: str
+    seed: int | None = Field(default=None, ge=0, le=2**31 - 1)
+    params: ParamsUpdate | None = None
