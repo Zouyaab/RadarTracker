@@ -36,6 +36,8 @@ class ScanRecord:
     id_swaps: int = 0
     track_losses: int = 0
     tracker_ms: float = 0.0
+    dark_sq: float = 0.0
+    dark_n: int = 0
 
 
 @dataclass
@@ -97,6 +99,9 @@ class MetricsEvaluator:
                     if visible[c].id in scored:
                         rec.trk_sq += D[r, c] ** 2
                         rec.trk_n += 1
+                        if not visible[c].cooperative:
+                            rec.dark_sq += D[r, c] ** 2
+                            rec.dark_n += 1
         self.assignment = assign
         assigned_tracks = set(assign.values())
 
@@ -137,9 +142,9 @@ class MetricsEvaluator:
                     rec.track_losses += 1
 
         self.records.append(rec)
-        for name in ("raw_sq", "trk_sq", "tracker_ms"):
+        for name in ("raw_sq", "trk_sq", "tracker_ms", "dark_sq"):
             setattr(self.total, name, getattr(self.total, name) + getattr(rec, name))
-        for name in ("raw_n", "trk_n", "det_hits", "det_opps", "false_tracks", "id_swaps", "track_losses"):
+        for name in ("raw_n", "trk_n", "det_hits", "det_opps", "false_tracks", "id_swaps", "track_losses", "dark_n"):
             setattr(self.total, name, getattr(self.total, name) + getattr(rec, name))
 
         dark_states = [
@@ -173,6 +178,7 @@ class MetricsEvaluator:
             rmse_track_m=round(trk, 1) if trk is not None else None,
             improvement_pct=round(imp, 1) if imp is not None else None,
             detection_rate=round(r.det_hits / r.det_opps, 3) if r.det_opps else None,
+            dark_rmse_m=round(math.sqrt(r.dark_sq / r.dark_n), 1) if r.dark_n else None,
             false_tracks=r.false_tracks,
             id_swaps=r.id_swaps,
             track_losses=r.track_losses,

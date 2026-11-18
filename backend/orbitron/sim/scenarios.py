@@ -249,6 +249,26 @@ def build_swarm() -> ScenarioSpec:
     return ScenarioSpec("swarm", "Busy sky (40 targets)", "Forty targets for load testing.", targets, [RUNWAY_ZONE])
 
 
+def build_busy_terminal() -> ScenarioSpec:
+    """Eight ADS-B aircraft (circuit plus seven transits) and two dark targets: busy airspace for calibration."""
+    transits = [
+        (-11000.0, 2000.0, 65.0, 95.0), (9000.0, 9000.0, 70.0, 225.0), (-6000.0, -11000.0, 60.0, 20.0),
+        (12000.0, -3000.0, 75.0, 280.0), (2000.0, 12500.0, 55.0, 170.0), (-9000.0, 9000.0, 68.0, 130.0),
+        (6000.0, -11000.0, 62.0, 340.0),
+    ]
+    targets = [_circuit_aircraft(1)]
+    for i, (x, y, v, h) in enumerate(transits):
+        targets.append(Target(2 + i, "light", True, _state(x, y, v, h), ConstantVelocity(), icao=f"AP-T{i + 1:02d}"))
+    targets += [_glider_circling(9), _drone(10), _birds(11)]
+    return ScenarioSpec(
+        "busy_terminal",
+        "Busy terminal airspace",
+        "Eight ADS-B aircraft plus a dark glider and a drone: enough cooperative traffic to calibrate the radar quickly.",
+        targets,
+        [RUNWAY_ZONE],
+    )
+
+
 REGISTRY: dict[str, Callable[[], ScenarioSpec]] = {
     "normal": build_normal,
     "crossing": build_crossing,
@@ -258,6 +278,7 @@ REGISTRY: dict[str, Callable[[], ScenarioSpec]] = {
     "adsb_spoof": build_adsb_spoof,
     "stress": build_stress,
     "swarm": build_swarm,
+    "busy_terminal": build_busy_terminal,
 }
 
 

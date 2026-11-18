@@ -80,6 +80,8 @@ class Track:
     last_nis: float | None = None
     last_z: np.ndarray | None = None  # raw radar plot used this scan (None on a miss)
     last_R: np.ndarray | None = None
+    last_plot_id: int | None = None  # id of that plot (upgrades 2 and 3)
+    last_d2: float | None = None  # its squared Mahalanobis distance at association
     hits: deque = field(init=False)
     history: deque = field(init=False)
     speed_hist: deque = field(init=False)
@@ -179,7 +181,9 @@ class Tracker:
         for tid, trk in list(self.tracks.items()):
             if tid in assigned:
                 m = meas[assigned[tid]]
-                trk.last_z, trk.last_R = m.z, m.R
+                trk.last_z, trk.last_R, trk.last_plot_id = m.z, m.R, m.plot_id
+                nu, S = trk.filt.innovation(m.z, m.R)
+                trk.last_d2 = float(nu @ np.linalg.solve(S, nu))
                 trk.last_nis = trk.filt.update(m.z, m.R)
                 trk.hits.append(True)
                 trk.misses = 0
@@ -192,6 +196,7 @@ class Tracker:
                     trk.confirmed_t = t
             else:
                 trk.last_z = trk.last_R = None
+                trk.last_plot_id = trk.last_d2 = None
                 trk.filt.miss()
                 trk.hits.append(False)
                 trk.misses += 1

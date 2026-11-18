@@ -7,6 +7,7 @@ import { Slider, Toggle } from "./ui";
 
 const DEFAULTS: Required<ParamsUpdate> = {
   range_sigma: 30, az_sigma_deg: 0.5, pd: 0.9, clutter_rate: 6, adsb_enabled: true, adsb_spoof: false, adsb_dropout: 0,
+  range_bias: 0, az_bias_deg: 0,
 };
 // Hard but survivable; judges can push the sliders further themselves.
 const BREAK_IT: ParamsUpdate = { range_sigma: 90, az_sigma_deg: 1.5, pd: 0.7, clutter_rate: 30, adsb_dropout: 0.4 };
@@ -18,6 +19,7 @@ export function ControlsDrawer() {
   const scenario = useStore((s) => s.frame?.scenario);
   const layers = useStore((s) => s.layers);
   const toggleLayer = useStore((s) => s.toggleLayer);
+  const features = useStore((s) => s.features);
   const [local, setLocal] = useState<Required<ParamsUpdate>>(DEFAULTS);
   const editing = useRef(0);
   const timer = useRef<number | undefined>(undefined);
@@ -29,6 +31,7 @@ export function ControlsDrawer() {
     setLocal({
       range_sigma: params.range_sigma, az_sigma_deg: params.az_sigma_deg, pd: params.pd, clutter_rate: params.clutter_rate,
       adsb_enabled: params.adsb_enabled, adsb_spoof: params.adsb_spoof, adsb_dropout: params.adsb_dropout,
+      range_bias: params.range_bias ?? 0, az_bias_deg: params.az_bias_deg ?? 0,
     });
   }, [params]);
 
@@ -61,6 +64,19 @@ export function ControlsDrawer() {
           <Slider testId="slider-pd" label="Detection probability Pd" value={local.pd} min={0.3} max={1} step={0.05} unit="" onChange={(v) => push({ pd: v })} />
           <Slider testId="slider-clutter" label="Clutter per scan" value={local.clutter_rate} min={0} max={60} step={1} unit="" onChange={(v) => push({ clutter_rate: v })} />
         </section>
+        {features.calibration && (
+          <section>
+            <h3 className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Radar misalignment (injected, simulated)</h3>
+            <Slider testId="slider-range-bias" label="Range bias" value={local.range_bias} min={-150} max={150} step={5} unit="m" onChange={(v) => push({ range_bias: v })} />
+            <Slider testId="slider-az-bias" label="Azimuth bias" value={local.az_bias_deg} min={-3} max={3} step={0.1} unit="°" onChange={(v) => push({ az_bias_deg: v })} />
+            <button
+              onClick={() => push({ range_bias: 60, az_bias_deg: 1.0 }, true)}
+              className="mt-1 w-full rounded-md border border-ink-600 px-2 py-1 text-[11px] text-slate-300 hover:bg-ink-800"
+            >
+              Inject test bias (60 m, 1.0°)
+            </button>
+          </section>
+        )}
         <section>
           <h3 className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">ADS-B</h3>
           <Toggle label="ADS-B feed on" checked={local.adsb_enabled} onChange={() => push({ adsb_enabled: !local.adsb_enabled }, true)} />

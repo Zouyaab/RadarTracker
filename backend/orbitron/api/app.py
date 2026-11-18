@@ -18,7 +18,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from .. import __version__, features
 from ..benchmark import RESULTS_PATH, render_report, run_benchmark, save
-from ..contracts import ControlRequest, ParamsUpdate, RecordRequest, ReplayRequest, ScenarioRequest
+from ..calibration.compare import compare_calibration
+from ..contracts import CalibrationRequest, ControlRequest, ParamsUpdate, RecordRequest, ReplayRequest, ScenarioRequest
 from ..recorder import FrameRing, ReplayState, list_recordings, load_recording, save_recording
 from ..engine import Engine
 from ..sim import REGISTRY, scenario_catalog
@@ -198,6 +199,25 @@ def create_app() -> FastAPI:
             hub.ring.stop()
             return {**_replay_status(), "saved": path.name, "frames": len(frames)}
         return _replay_status()
+
+    # ---------- upgrade 2: ADS-B-aided radar calibration ----------
+
+    @app.post("/api/calibration")
+    async def calibration(req: CalibrationRequest) -> dict[str, Any]:
+        _need("calibration")
+        async with hub.lock:
+            hub.engine.set_calibration(req.enabled, req.reset)
+            p = hub.engine.sim.params
+            return hub.engine.calibration.state((p.range_bias, p.az_bias_deg))
+
+    @app.get("/api/calibration/compare")
+    async def calibration_compare(scans: int = 45) -> dict[str, Any]:
+        """Same scenario, seed and params, run twice off-screen: calibration on vs off."""
+        _need("calibration")
+        if not 10 <= scans <= 200:
+            raise HTTPException(422, "scans must be 10-200")
+        e = hub.engine
+        return await asyncio.to_thread(compare_calibration, e.scenario, e.seed, dict(e.user_params), scans)
 
     @app.get("/api/recordings")
     async def recordings() -> list[dict[str, Any]]:

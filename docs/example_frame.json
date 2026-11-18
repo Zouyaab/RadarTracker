@@ -7,6 +7,24 @@
  "speed": 1.0,
  "mode": "live",
  "replay": null,
+ "calibration": {
+  "enabled": true,
+  "applied": true,
+  "pairs": 20,
+  "min_pairs": 20,
+  "range_bias_m": 2.15,
+  "az_bias_deg": -0.0264,
+  "range_stderr_m": 7.25,
+  "az_stderr_deg": 0.0822,
+  "converged": false,
+  "converged_at_s": null,
+  "rejected": 0,
+  "quarantined": [],
+  "injected": {
+   "range_bias_m": 0.0,
+   "az_bias_deg": 0.0
+  }
+ },
  "params": {
   "range_sigma": 30.0,
   "az_sigma_deg": 0.5,
@@ -16,7 +34,9 @@
   "adsb_spoof": false,
   "adsb_dropout": 0.0,
   "scan_period": 2.0,
-  "max_range": 15000.0
+  "max_range": 15000.0,
+  "range_bias": 0.0,
+  "az_bias_deg": 0.0
  },
  "plots": [
   {
@@ -1865,7 +1885,8 @@
   "dark_detected": 2,
   "dark_total": 2,
   "dark_delay_s": 16.0,
-  "tracker_ms": 8.59,
+  "dark_rmse_m": 46.9,
+  "tracker_ms": 8.28,
   "confirmed_tracks": 5,
   "scans": 17,
   "window": {
@@ -1879,7 +1900,8 @@
    "dark_detected": 2,
    "dark_total": 2,
    "dark_delay_s": 16.0,
-   "tracker_ms": 8.59,
+   "dark_rmse_m": 46.9,
+   "tracker_ms": 8.28,
    "confirmed_tracks": 5,
    "scans": 17
   }

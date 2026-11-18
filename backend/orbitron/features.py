@@ -8,7 +8,7 @@ import os
 
 DEFAULTS: dict[str, bool] = {
     "replay": True,  # upgrade 1: tests pass (test_replay.py, recording.test.ts, e2e backup-replay)
-    "calibration": False,
+    "calibration": True,  # upgrade 2: tests pass (test_calibration.py; spec 60 s target on 'normal' is an explicit xfail)
     "explain": False,
     "corridors": False,
     "import_export": False,

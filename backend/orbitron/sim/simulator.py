@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 
 from .params import SimParams
-from .scenarios import ScenarioSpec, Target, ZoneSpec, build_scenario
+from .scenarios import ScenarioSpec, SpoofSpec, Target, ZoneSpec, build_scenario
 
 SUBSTEP_S = 0.1
 
@@ -88,7 +88,14 @@ class Simulator:
         return self.spec.name
 
     def set_params(self, **changes: Any) -> None:
+        was_spoofing = self.params.adsb_spoof
         self.params = self.params.updated(**changes)
+        # Spoof toggled on in a scenario without a scripted spoof: drift the first cooperative
+        # aircraft's ADS-B from now on (used by the calibration outlier-rejection test button).
+        if self.params.adsb_spoof and not was_spoofing and (self.spec.spoof is None or self.spec.spoof.t_start > self.t):
+            coop = next((tg for tg in self.targets if tg.cooperative and tg.icao), None)
+            if coop is not None and self.spec.spoof is None:
+                self.spec.spoof = SpoofSpec(truth_id=coop.id, t_start=self.t)
 
     def step(self) -> SimStep:
         """Advance one scan period (except on the first call) and return that scan's data."""

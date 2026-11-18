@@ -5,7 +5,7 @@ Units: metres, seconds, m/s; x east, y north, radar at the origin; angles in deg
 """
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -105,6 +105,7 @@ class MetricValues(BaseModel):
     dark_detected: int = 0
     dark_total: int = 0
     dark_delay_s: float | None = None
+    dark_rmse_m: float | None = None  # upgrade 2: track error on dark (non-cooperative) targets
     tracker_ms: float = 0.0
     confirmed_tracks: int = 0
     scans: int = 0
@@ -124,6 +125,8 @@ class Params(BaseModel):
     adsb_dropout: float
     scan_period: float
     max_range: float
+    range_bias: float = 0.0  # upgrade 2: injected (simulated) radar bias, ground truth
+    az_bias_deg: float = 0.0
 
 
 class ReplayInfo(BaseModel):
@@ -143,6 +146,7 @@ class Frame(BaseModel):
     speed: float = 1.0
     mode: Literal["live", "replay"] = "live"  # upgrade 1 (optional, additive)
     replay: ReplayInfo | None = None
+    calibration: dict[str, Any] | None = None  # upgrade 2: bias estimate state
     params: Params
     plots: list[Plot]
     adsb: list[Adsb]
@@ -166,6 +170,13 @@ class ParamsUpdate(BaseModel):
     adsb_enabled: bool | None = None
     adsb_spoof: bool | None = None
     adsb_dropout: float | None = Field(default=None, ge=0, le=1)
+    range_bias: float | None = Field(default=None, ge=-500, le=500)  # upgrade 2: inject radar bias
+    az_bias_deg: float | None = Field(default=None, ge=-5, le=5)
+
+
+class CalibrationRequest(BaseModel):
+    enabled: bool
+    reset: bool = False
 
 
 class RecordRequest(BaseModel):

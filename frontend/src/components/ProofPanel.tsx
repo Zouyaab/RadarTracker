@@ -3,6 +3,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import { useStore } from "../store";
 import { fmt, pct } from "../format";
 import { Panel } from "./ui";
+import { CalibrationCard } from "./CalibrationCard";
 
 export function ProofPanel() {
   const frame = useStore((s) => s.frame);
@@ -80,6 +81,7 @@ export function ProofPanel() {
             </ResponsiveContainer>
           </div>
         </div>
+        <CalibrationCard />
         <p className="text-[10px] leading-snug text-slate-500">
           Every number is computed live against simulated ground truth (seed {frame?.seed ?? "--"}), so any run can be reproduced exactly.
         </p>

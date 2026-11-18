@@ -9,6 +9,8 @@ import math
 import time
 from typing import Any
 
+from . import features
+from .calibration import BiasEstimator
 from .conflict import ConflictMonitor
 from .contracts import (
     Adsb,
@@ -64,6 +66,13 @@ class Engine:
         self.metrics = MetricsEvaluator()
         self.last_frame: Frame | None = None
         self.event_log: list[dict[str, Any]] = []
+        self.calibration = BiasEstimator(enabled=getattr(self, "calibration_enabled", True))  # upgrade 2
+
+    def set_calibration(self, enabled: bool, reset: bool = False) -> None:
+        self.calibration_enabled = enabled
+        if reset:
+            self.calibration = BiasEstimator(enabled=enabled)
+        self.calibration.enabled = enabled
 
     def set_params(self, **changes: Any) -> None:
         """Live parameter change: applies from the next scan, no restart."""
@@ -78,14 +87,21 @@ class Engine:
         p = self.sim.params
         sa = math.radians(p.az_sigma_deg)
         t0 = time.perf_counter()
-        meas = [
-            Measurement(pl.x, pl.y, polar_measurement_cov(pl.range, math.radians(pl.az), p.range_sigma, sa), pl.id)
-            for pl in s.plots
-        ]
+        use_cal = features.enabled("calibration") and self.calibration.applied
+        meas = []
+        for pl in s.plots:
+            if use_cal:  # upgrade 2: remove the estimated radar bias before tracking
+                r, az = self.calibration.correct(pl.range, pl.az)
+                a = math.radians(az)
+                meas.append(Measurement(r * math.sin(a), r * math.cos(a), polar_measurement_cov(r, a, p.range_sigma, sa), pl.id))
+            else:
+                meas.append(Measurement(pl.x, pl.y, polar_measurement_cov(pl.range, math.radians(pl.az), p.range_sigma, sa), pl.id))
         self.tracker.step(s.t, meas)
         self.fusion.cfg.adsb_sigma = p.adsb_sigma
         self.fusion.coverage_m = p.max_range
         alerts = self.fusion.process(self.tracker, s.adsb, s.t, s.zones)
+        if features.enabled("calibration"):
+            self._observe_bias(s)
         alerts += self.conflict.process(self.tracker, s.t, s.scan)
         tracker_ms = (time.perf_counter() - t0) * 1000.0
         alerts.sort(key=lambda a: (LEVEL_RANK[a.level], a.tcpa_s if a.tcpa_s is not None else -1.0, a.id))
@@ -95,6 +111,24 @@ class Engine:
         frame = self._frame(s, alerts, metrics)
         self.last_frame = frame
         return frame
+
+    def _observe_bias(self, s) -> None:
+        """Pair ADS-B reports with raw radar plots and feed the residuals to the bias estimator."""
+        latest = {}
+        for m in s.adsb:
+            if m.icao not in latest or m.t > latest[m.icao].t:
+                latest[m.icao] = m
+        flagged = {icao for icao, lk in self.fusion.links.items() if lk.mismatch}
+        adsb = []
+        for icao, m in latest.items():
+            if icao in flagged:
+                continue
+            dt = s.t - m.t
+            ax, ay = m.x + m.vx * dt, m.y + m.vy * dt
+            adsb.append((icao, math.hypot(ax, ay), math.degrees(math.atan2(ax, ay)) % 360.0))
+        p = self.sim.params
+        samples = self.calibration.pair_plots(adsb, [(pl.range, pl.az) for pl in s.plots], p.range_sigma, p.az_sigma_deg)
+        self.calibration.observe(s.t, samples, p.range_sigma, p.az_sigma_deg, p.adsb_sigma)
 
     def _log_alerts(self, t: float, alerts: list[Alert]) -> None:
         prev = {a["id"]: a["level"] for a in self.event_log[-50:]}
@@ -125,7 +159,8 @@ class Engine:
             t=s.t, scan=s.scan, scenario=self.scenario, seed=self.seed,
             params=Params(range_sigma=p.range_sigma, az_sigma_deg=p.az_sigma_deg, pd=p.pd, clutter_rate=p.clutter_rate,
                           adsb_enabled=p.adsb_enabled, adsb_spoof=p.adsb_spoof, adsb_dropout=p.adsb_dropout,
-                          scan_period=p.scan_period, max_range=p.max_range),
+                          scan_period=p.scan_period, max_range=p.max_range,
+                          range_bias=p.range_bias, az_bias_deg=p.az_bias_deg),
             plots=[Plot(id=pl.id, x=_r(pl.x), y=_r(pl.y), range=_r(pl.range), az=_r(pl.az, 3),
                         kind=pl.kind if self.debug else None) for pl in s.plots],
             adsb=[Adsb(icao=m.icao, x=_r(m.x), y=_r(m.y), vx=_r(m.vx, 2), vy=_r(m.vy, 2))
@@ -136,4 +171,6 @@ class Engine:
             alerts=alerts,
             zones=[Zone(id=z.id, type=z.type, polygon=z.polygon) for z in s.zones],
             metrics=metrics,
+            calibration=(self.calibration.state((p.range_bias, p.az_bias_deg))
+                         if features.enabled("calibration") else None),
         )

@@ -85,6 +85,7 @@ export interface MetricValues {
   dark_detected: number;
   dark_total: number;
   dark_delay_s: number | null;
+  dark_rmse_m?: number | null;
   tracker_ms: number;
   confirmed_tracks: number;
   scans: number;
@@ -104,6 +105,24 @@ export interface Params {
   adsb_dropout: number;
   scan_period: number;
   max_range: number;
+  range_bias?: number; // upgrade 2: injected (simulated) bias = ground truth
+  az_bias_deg?: number;
+}
+
+export interface CalibrationState {
+  enabled: boolean;
+  applied: boolean;
+  pairs: number;
+  min_pairs: number;
+  range_bias_m: number;
+  az_bias_deg: number;
+  range_stderr_m: number | null;
+  az_stderr_deg: number | null;
+  converged: boolean;
+  converged_at_s: number | null;
+  rejected: number;
+  quarantined: string[];
+  injected: { range_bias_m: number; az_bias_deg: number } | null;
 }
 
 export interface ReplayInfo {
@@ -123,6 +142,7 @@ export interface Frame {
   speed: number;
   mode?: "live" | "replay"; // upgrade 1
   replay?: ReplayInfo | null;
+  calibration?: CalibrationState | null; // upgrade 2
   params: Params;
   plots: Plot[];
   adsb: Adsb[];
@@ -140,5 +160,5 @@ export interface ScenarioInfo {
 }
 
 export type ParamsUpdate = Partial<
-  Pick<Params, "range_sigma" | "az_sigma_deg" | "pd" | "clutter_rate" | "adsb_enabled" | "adsb_spoof" | "adsb_dropout">
+  Pick<Params, "range_sigma" | "az_sigma_deg" | "pd" | "clutter_rate" | "adsb_enabled" | "adsb_spoof" | "adsb_dropout" | "range_bias" | "az_bias_deg">
 >;
