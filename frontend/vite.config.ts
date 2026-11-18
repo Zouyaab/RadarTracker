@@ -13,6 +13,8 @@ export default defineConfig({
       "/ws": { target: "ws://127.0.0.1:8000", ws: true },
     },
   },
+  // `vite preview` serves the built UI with no API proxy: the backend-stopped (backup demo) setup.
+  preview: { port: 4173, proxy: {} },
   build: { outDir: "dist", sourcemap: false, chunkSizeWarningLimit: 900 },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });

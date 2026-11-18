@@ -126,6 +126,14 @@ class Params(BaseModel):
     max_range: float
 
 
+class ReplayInfo(BaseModel):
+    name: str
+    index: int
+    total: int
+    playing: bool
+    speed: float
+
+
 class Frame(BaseModel):
     t: float
     scan: int
@@ -133,6 +141,8 @@ class Frame(BaseModel):
     seed: int
     running: bool = True
     speed: float = 1.0
+    mode: Literal["live", "replay"] = "live"  # upgrade 1 (optional, additive)
+    replay: ReplayInfo | None = None
     params: Params
     plots: list[Plot]
     adsb: list[Adsb]
@@ -156,6 +166,19 @@ class ParamsUpdate(BaseModel):
     adsb_enabled: bool | None = None
     adsb_spoof: bool | None = None
     adsb_dropout: float | None = Field(default=None, ge=0, le=1)
+
+
+class RecordRequest(BaseModel):
+    action: Literal["start", "stop", "save", "clear"]
+    name: str | None = None
+
+
+class ReplayRequest(BaseModel):
+    action: Literal["load", "play", "pause", "seek", "speed", "live", "step"]
+    name: str | None = None  # recording name; "__buffer__" replays the in-memory ring
+    index: int | None = None
+    delta: int | None = None
+    speed: float | None = Field(default=None, ge=0.25, le=16.0)
 
 
 class ScenarioRequest(BaseModel):

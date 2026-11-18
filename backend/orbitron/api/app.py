@@ -16,9 +16,10 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
-from .. import __version__
+from .. import __version__, features
 from ..benchmark import RESULTS_PATH, render_report, run_benchmark, save
-from ..contracts import ControlRequest, ParamsUpdate, ScenarioRequest
+from ..contracts import ControlRequest, ParamsUpdate, RecordRequest, ReplayRequest, ScenarioRequest
+from ..recorder import FrameRing, ReplayState, list_recordings, load_recording, save_recording
 from ..engine import Engine
 from ..sim import REGISTRY, scenario_catalog
 
@@ -36,13 +37,23 @@ class Hub:
         self.lock = asyncio.Lock()
         self.last_json: str | None = None
         self.wake = asyncio.Event()
+        self.ring = FrameRing()  # upgrade 1: last 2000 live frames
+        self.replay: ReplayState | None = None  # upgrade 1: set while replaying
 
     async def tick(self) -> None:
+        if self.replay is not None:  # the live engine is frozen while a replay is on screen
+            return
         async with self.lock:
             frame = self.engine.step()
             frame.running, frame.speed = self.running, self.speed
             self.last_json = frame.model_dump_json()
+            if features.enabled("replay"):
+                self.ring.push(self.last_json)
         await self.broadcast(self.last_json)
+
+    async def send_replay_frame(self) -> None:
+        if self.replay is not None:
+            await self.broadcast(self.replay.current_json())
 
     async def broadcast(self, text: str) -> None:
         dead = []
@@ -56,6 +67,9 @@ class Hub:
 
     async def broadcast_status(self) -> None:
         """Push play/speed changes immediately by re-sending the last frame with the new state."""
+        if self.replay is not None:
+            await self.send_replay_frame()
+            return
         if self.last_json is None:
             return
         data = json.loads(self.last_json)
@@ -66,6 +80,25 @@ class Hub:
     async def run(self) -> None:
         await self.tick()  # first frame immediately so new clients see something
         while True:
+            rp = self.replay
+            if rp is not None:
+                if rp.playing:
+                    woken = True
+                    try:
+                        await asyncio.wait_for(self.wake.wait(), timeout=self.engine.sim.params.scan_period / rp.speed)
+                    except asyncio.TimeoutError:
+                        woken = False
+                    self.wake.clear()
+                    if not woken and self.replay is rp and rp.playing:
+                        if rp.index >= rp.total - 1:
+                            rp.playing = False
+                        else:
+                            rp.index += 1
+                        await self.send_replay_frame()
+                else:
+                    await self.wake.wait()
+                    self.wake.clear()
+                continue
             period = self.engine.sim.params.scan_period / self.speed
             if self.running:
                 woken = True
@@ -110,7 +143,8 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, Any]:
         e = hub.engine
         return {"status": "ok", "version": __version__, "scenario": e.scenario, "seed": e.seed, "t": e.sim.t,
-                "running": hub.running, "speed": hub.speed, "clients": len(hub.clients)}
+                "running": hub.running, "speed": hub.speed, "clients": len(hub.clients),
+                "mode": "replay" if hub.replay else "live", "features": dict(features.FEATURES)}
 
     @app.get("/api/scenarios")
     async def scenarios() -> list[dict[str, str]]:
@@ -126,6 +160,124 @@ def create_app() -> FastAPI:
     async def events() -> list[dict[str, Any]]:
         return hub.engine.event_log[-100:]
 
+    @app.get("/api/features")
+    async def get_features() -> dict[str, bool]:
+        return dict(features.FEATURES)
+
+    # ---------- upgrade 1: record, replay, scrub ----------
+
+    def _need(flag: str) -> None:
+        if not features.enabled(flag):
+            raise HTTPException(404, f"feature '{flag}' is switched off")
+
+    def _replay_status() -> dict[str, Any]:
+        rp = hub.replay
+        return {
+            "mode": "replay" if rp else "live",
+            "recording": hub.ring.recording,
+            "buffer_frames": len(hub.ring.buf),
+            "replay": None if rp is None else {"name": rp.name, "index": rp.index, "total": rp.total,
+                                               "playing": rp.playing, "speed": rp.speed},
+        }
+
+    @app.post("/api/record")
+    async def record(req: RecordRequest) -> dict[str, Any]:
+        _need("replay")
+        if req.action == "start":
+            hub.ring.start()
+        elif req.action == "stop":
+            hub.ring.stop()
+        elif req.action == "clear":
+            hub.ring.clear()
+        elif req.action == "save":
+            frames = hub.ring.session_frames()
+            try:
+                path = save_recording(frames, req.name or "")
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
+            hub.ring.stop()
+            return {**_replay_status(), "saved": path.name, "frames": len(frames)}
+        return _replay_status()
+
+    @app.get("/api/recordings")
+    async def recordings() -> list[dict[str, Any]]:
+        _need("replay")
+        return list_recordings()
+
+    @app.post("/api/replay")
+    async def replay(req: ReplayRequest) -> dict[str, Any]:
+        _need("replay")
+        if req.action == "load":
+            if req.name in (None, "__buffer__"):
+                frames = hub.ring.span()
+                if not frames:
+                    raise HTTPException(409, "the live buffer is empty")
+                hub.replay = ReplayState("live buffer", frames)
+                hub.replay.seek(len(frames) - 1)
+            else:
+                try:
+                    header, frames = load_recording(req.name)
+                except FileNotFoundError as exc:
+                    raise HTTPException(404, f"no recording '{req.name}'") from exc
+                except ValueError as exc:
+                    raise HTTPException(422, str(exc)) from exc
+                if not frames:
+                    raise HTTPException(422, "recording has no frames")
+                hub.replay = ReplayState(req.name, frames, header)
+        elif req.action == "live":
+            hub.replay = None
+            hub.wake.set()
+            await hub.broadcast_status()
+            return _replay_status()
+        else:
+            rp = hub.replay
+            if rp is None:
+                raise HTTPException(409, "not in replay mode: load a recording first")
+            if req.action == "play":
+                if rp.index >= rp.total - 1:
+                    rp.seek(0)
+                rp.playing = True
+            elif req.action == "pause":
+                rp.playing = False
+            elif req.action == "seek":
+                if req.index is None:
+                    raise HTTPException(422, "seek needs an index")
+                rp.seek(req.index)
+            elif req.action == "step":
+                rp.playing = False
+                rp.seek(rp.index + (req.delta if req.delta is not None else 1))
+            elif req.action == "speed":
+                if req.speed is None:
+                    raise HTTPException(422, "speed needs a value")
+                rp.speed = req.speed
+        hub.wake.set()
+        await hub.send_replay_frame()
+        return _replay_status()
+
+    @app.get("/api/replay/status")
+    async def replay_status() -> dict[str, Any]:
+        _need("replay")
+        return _replay_status()
+
+    @app.get("/api/replay/timeline")
+    async def replay_timeline() -> dict[str, Any]:
+        _need("replay")
+        rp = hub.replay
+        if rp is None:
+            raise HTTPException(409, "not in replay mode")
+        return {"name": rp.name, "total": rp.total, "index": rp.index, "ticks": rp.ticks(),
+                "t": [json.loads(f)["t"] for f in (rp.frames[0], rp.frames[-1])]}
+
+    @app.get("/api/replay/frame/{index}")
+    async def replay_frame(index: int) -> JSONResponse:
+        _need("replay")
+        rp = hub.replay
+        if rp is None:
+            raise HTTPException(409, "not in replay mode")
+        if not 0 <= index < rp.total:
+            raise HTTPException(404, "index out of range")
+        return JSONResponse(json.loads(rp.frames[index]))
+
     @app.post("/api/control")
     async def control(req: ControlRequest) -> dict[str, Any]:
         if req.action is None and req.speed is None:
@@ -139,6 +291,7 @@ def create_app() -> FastAPI:
         elif req.action == "reset":
             async with hub.lock:
                 hub.engine.reset()
+                hub.ring.clear()
             await hub.tick()
         elif req.action == "step":
             hub.running = False
@@ -157,6 +310,7 @@ def create_app() -> FastAPI:
             try:
                 if did_reset:
                     hub.engine.reset(req.name, req.seed, params)
+                    hub.ring.clear()
                 elif params:
                     hub.engine.set_params(**params)
             except (KeyError, ValueError) as exc:
@@ -232,7 +386,9 @@ def create_app() -> FastAPI:
         await ws.accept()
         hub.clients.add(ws)
         try:
-            if hub.last_json:
+            if hub.replay is not None:
+                await ws.send_text(hub.replay.current_json())
+            elif hub.last_json:
                 await ws.send_text(hub.last_json)
             while True:
                 await ws.receive_text()  # keep-alive pings from the client; content ignored

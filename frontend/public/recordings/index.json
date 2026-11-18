@@ -1,0 +1,29 @@
+[
+ {
+  "name": "demo_crossing",
+  "scenario": "crossing",
+  "seed": 7,
+  "n_frames": 60,
+  "t_end": 118.0,
+  "size_kb": 95.4,
+  "file": "recordings/demo_crossing.jsonl.gz"
+ },
+ {
+  "name": "demo_dark_glider_conflict",
+  "scenario": "dark_glider_conflict",
+  "seed": 7,
+  "n_frames": 60,
+  "t_end": 118.0,
+  "size_kb": 95.5,
+  "file": "recordings/demo_dark_glider_conflict.jsonl.gz"
+ },
+ {
+  "name": "demo_drone_incursion",
+  "scenario": "drone_incursion",
+  "seed": 7,
+  "n_frames": 75,
+  "t_end": 148.0,
+  "size_kb": 131.1,
+  "file": "recordings/demo_drone_incursion.jsonl.gz"
+ }
+]

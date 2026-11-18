@@ -4,7 +4,7 @@
     {
       "name": "orbitron",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["run.py", "--no-browser", "--no-build"],
+      "runtimeArgs": ["run.py", "--no-browser"],
       "port": 8000
     }
   ]

@@ -4,6 +4,8 @@
     python run.py --dev      backend on :8000 plus the Vite dev server on :5173 (hot reload)
     python run.py --test     run every backend and frontend test
     python run.py --bench    run the Monte Carlo benchmark and write the HTML report
+    python run.py --backup   no backend: serve the built UI on :8080 and play the demo recordings
+    python run.py --test --e2e   also run the Playwright browser tests (uses installed Microsoft Edge)
 """
 from __future__ import annotations
 
@@ -99,12 +101,32 @@ def dev(port: int) -> None:
         vite.terminate()
 
 
-def test() -> int:
+def test(e2e: bool = False) -> int:
     code = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=BACKEND).returncode
     exe = npm()
     if exe:
         code |= subprocess.run([exe, "test"], cwd=FRONTEND).returncode
+        if e2e:
+            if needs_build():
+                build_frontend()
+            code |= subprocess.run([exe, "run", "e2e"], cwd=FRONTEND).returncode
     return code
+
+
+def backup(port: int, open_browser: bool) -> None:
+    """Serve only the built UI (no backend, standard library only): play the demo recordings offline."""
+    import functools
+    import http.server
+
+    if not (DIST / "index.html").exists():
+        sys.exit("[orbitron] no frontend build yet: run `python run.py` once with Node installed")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(DIST))
+    url = f"http://localhost:{port}/"
+    print(f"[orbitron] BACKUP MODE (no backend): {url}  -> use 'Load recording…' at the bottom")
+    if open_browser:
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as srv:
+        srv.serve_forever()
 
 
 def main() -> None:
@@ -112,14 +134,19 @@ def main() -> None:
     ap.add_argument("--dev", action="store_true", help="backend + Vite dev server with hot reload")
     ap.add_argument("--test", action="store_true", help="run all tests")
     ap.add_argument("--bench", action="store_true", help="run the Monte Carlo benchmark")
+    ap.add_argument("--e2e", action="store_true", help="with --test: also run the Playwright browser tests")
+    ap.add_argument("--backup", action="store_true", help="serve only the built UI (no backend) to play demo recordings")
     ap.add_argument("--port", type=int, default=int(os.environ.get("ORBITRON_PORT", "8000")))
     ap.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     ap.add_argument("--no-build", action="store_true", help="skip the frontend build check")
     args = ap.parse_args()
 
+    if args.backup:
+        backup(args.port if args.port != 8000 else 8080, open_browser=not args.no_browser)
+        return
     check_python_deps()
     if args.test:
-        sys.exit(test())
+        sys.exit(test(args.e2e))
     if args.bench:
         sys.exit(subprocess.run([sys.executable, "-m", "orbitron.benchmark"], cwd=BACKEND).returncode)
     if args.dev:

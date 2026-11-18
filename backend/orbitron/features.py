@@ -1,0 +1,33 @@
+"""Feature flags for the upgrades. Each is switched on only once its tests pass.
+
+Override at runtime with an environment variable, e.g.  ORBITRON_FEATURES="calibration=0,replay=1"
+"""
+from __future__ import annotations
+
+import os
+
+DEFAULTS: dict[str, bool] = {
+    "replay": True,  # upgrade 1: tests pass (test_replay.py, recording.test.ts, e2e backup-replay)
+    "calibration": False,
+    "explain": False,
+    "corridors": False,
+    "import_export": False,
+    "scale": False,
+}
+
+
+def _load() -> dict[str, bool]:
+    flags = dict(DEFAULTS)
+    for item in os.environ.get("ORBITRON_FEATURES", "").split(","):
+        if "=" in item:
+            k, v = item.split("=", 1)
+            if k.strip() in flags:
+                flags[k.strip()] = v.strip().lower() in ("1", "true", "on", "yes")
+    return flags
+
+
+FEATURES: dict[str, bool] = _load()
+
+
+def enabled(name: str) -> bool:
+    return FEATURES.get(name, False)

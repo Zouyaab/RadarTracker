@@ -38,6 +38,7 @@ export function startStream(): () => void {
       ping = window.setInterval(() => ws?.readyState === WebSocket.OPEN && ws.send("ping"), 15000);
     };
     ws.onmessage = (ev) => {
+      if (useStore.getState().localReplay) return; // a local recording owns the screen
       try {
         ingest(JSON.parse(ev.data as string) as Frame);
       } catch {

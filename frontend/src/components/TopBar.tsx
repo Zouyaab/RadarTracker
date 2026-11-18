@@ -1,5 +1,6 @@
 import { BarChart3, Pause, Play, RotateCcw, SlidersHorizontal, StepForward, Radar } from "lucide-react";
 import { api } from "../api";
+import { replay } from "../replay/controller";
 import { useStore } from "../store";
 import { fmtTime } from "../format";
 
@@ -15,6 +16,7 @@ export function TopBar() {
   const setDrawer = useStore((s) => s.setDrawer);
   const running = frame?.running ?? false;
   const speed = frame?.speed ?? 1;
+  const replaying = frame?.mode === "replay";
 
   const connStyle =
     conn === "live" ? "text-phosphor" : conn === "mock" ? "text-caution" : conn === "connecting" ? "text-slate-400" : "text-warning";
@@ -58,13 +60,17 @@ export function TopBar() {
       </select>
 
       <div className="flex items-center gap-1">
-        <IconBtn label={running ? "Pause (space)" : "Play (space)"} onClick={() => api.control(running ? "pause" : "play")} primary>
+        <IconBtn
+          label={running ? "Pause (space)" : "Play (space)"}
+          onClick={() => (replaying ? (running ? replay.pause() : replay.play()) : api.control(running ? "pause" : "play"))}
+          primary
+        >
           {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </IconBtn>
-        <IconBtn label="Step one scan (S)" onClick={() => api.control("step")}>
+        <IconBtn label="Step one scan (S)" onClick={() => (replaying ? replay.step(1) : api.control("step"))}>
           <StepForward className="h-4 w-4" />
         </IconBtn>
-        <IconBtn label="Reset scenario (R)" onClick={() => api.control("reset")}>
+        <IconBtn label="Reset scenario (R)" onClick={() => (replaying ? replay.seek(0) : api.control("reset"))}>
           <RotateCcw className="h-4 w-4" />
         </IconBtn>
         <div className="ml-1 flex rounded-md border border-ink-700 p-0.5" role="group" aria-label="Speed">
@@ -94,6 +100,11 @@ export function TopBar() {
         >
           SIMULATED DATA · SEED {frame?.seed ?? "--"}
         </span>
+        {replaying && (
+          <span className="rounded border border-advisory/60 bg-advisory/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-advisory">
+            REPLAY
+          </span>
+        )}
         <span className={`flex items-center gap-1.5 font-mono text-[11px] font-semibold ${connStyle}`} data-testid="conn-status">
           <span className={`h-2 w-2 rounded-full bg-current ${conn === "live" ? "animate-pulseDot" : ""}`} />
           {connText}

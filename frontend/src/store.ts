@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { Frame, ScenarioInfo } from "./types";
+import type { Tick } from "./replay/recording";
 
 export type ConnState = "connecting" | "live" | "offline" | "mock";
 
@@ -26,7 +27,20 @@ export interface FocusRequest {
   at: number;
 }
 
+export interface ReplayMeta {
+  ticks: Tick[];
+  source: "server" | "local";
+  name: string;
+}
+
 interface State {
+  features: Record<string, boolean>;
+  localReplay: boolean; // a recording is playing in the browser; live WebSocket frames are ignored
+  replayMeta: ReplayMeta | null;
+  setFeatures: (f: Record<string, boolean>) => void;
+  setLocalReplay: (on: boolean) => void;
+  setReplayMeta: (m: ReplayMeta | null) => void;
+  resetFrame: () => void;
   frame: Frame | null;
   frameAt: number; // performance.now() when the frame arrived (drives the sweep)
   conn: ConnState;
@@ -68,6 +82,13 @@ function point(f: Frame): MetricPoint {
 }
 
 export const useStore = create<State>((set) => ({
+  features: {},
+  localReplay: false,
+  replayMeta: null,
+  setFeatures: (features) => set({ features }),
+  setLocalReplay: (localReplay) => set({ localReplay }),
+  setReplayMeta: (replayMeta) => set({ replayMeta }),
+  resetFrame: () => set({ frame: null, history: [] }),
   frame: null,
   frameAt: 0,
   conn: "connecting",

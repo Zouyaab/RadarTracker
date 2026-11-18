@@ -106,6 +106,14 @@ export interface Params {
   max_range: number;
 }
 
+export interface ReplayInfo {
+  name: string;
+  index: number;
+  total: number;
+  playing: boolean;
+  speed: number;
+}
+
 export interface Frame {
   t: number;
   scan: number;
@@ -113,6 +121,8 @@ export interface Frame {
   seed: number;
   running: boolean;
   speed: number;
+  mode?: "live" | "replay"; // upgrade 1
+  replay?: ReplayInfo | null;
   params: Params;
   plots: Plot[];
   adsb: Adsb[];

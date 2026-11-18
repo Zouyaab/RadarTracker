@@ -10,6 +10,8 @@ import { ConnectionOverlay, Toast } from "./components/Toast";
 import { TopBar } from "./components/TopBar";
 import { TrackDetail } from "./components/TrackDetail";
 import { TrackTable } from "./components/TrackTable";
+import { Timeline } from "./components/Timeline";
+import { replay } from "./replay/controller";
 import { startStream } from "./net/stream";
 import { useStore } from "./store";
 
@@ -20,6 +22,10 @@ export default function App() {
   useEffect(() => {
     const stop = startStream();
     api.scenarios().then((s) => s && setScenarios(s));
+    fetch("/api/features")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((f) => useStore.getState().setFeatures(f as Record<string, boolean>))
+      .catch(() => undefined);
     return stop;
   }, [setScenarios]);
 
@@ -29,10 +35,14 @@ export default function App() {
       if (el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") return;
       const s = useStore.getState();
       const running = s.frame?.running ?? false;
+      const replaying = s.frame?.mode === "replay";
       switch (e.key.toLowerCase()) {
         case " ":
           e.preventDefault();
-          void api.control(running ? "pause" : "play");
+          if (replaying) {
+            if (running) replay.pause();
+            else replay.play();
+          } else void api.control(running ? "pause" : "play");
           break;
         case "s":
           void api.control("step");
@@ -91,6 +101,7 @@ export default function App() {
       ) : (
         <BenchmarkTab />
       )}
+      {tab === "live" && <Timeline />}
       <Toast />
     </div>
   );

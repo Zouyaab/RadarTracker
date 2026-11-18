@@ -5,6 +5,8 @@
  "seed": 7,
  "running": false,
  "speed": 1.0,
+ "mode": "live",
+ "replay": null,
  "params": {
   "range_sigma": 30.0,
   "az_sigma_deg": 0.5,
@@ -1863,7 +1865,7 @@
   "dark_detected": 2,
   "dark_total": 2,
   "dark_delay_s": 16.0,
-  "tracker_ms": 9.32,
+  "tracker_ms": 8.59,
   "confirmed_tracks": 5,
   "scans": 17,
   "window": {
@@ -1877,7 +1879,7 @@
    "dark_detected": 2,
    "dark_total": 2,
    "dark_delay_s": 16.0,
-   "tracker_ms": 9.32,
+   "tracker_ms": 8.59,
    "confirmed_tracks": 5,
    "scans": 17
   }
